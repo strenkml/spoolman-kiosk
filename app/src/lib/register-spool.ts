@@ -1,9 +1,10 @@
-import type { CreateSpoolBody, ExternalFilament, Filament, Spool } from '@/lib/api/spoolman';
+import type { CreateSpoolBody, ExternalFilament, Filament, ManualFilament, Spool } from '@/lib/api/spoolman';
 import { normalizeTagUid } from '@/lib/scan-codes';
 
 export type RegisterSource =
   | { kind: 'clone'; spoolId: number }
-  | { kind: 'external'; filament: ExternalFilament };
+  | { kind: 'external'; filament: ExternalFilament }
+  | { kind: 'manual'; filament: ManualFilament };
 
 /** What the user can change before the spool is created. */
 export interface RegisterOverrides {
@@ -33,6 +34,7 @@ export interface RegisterDeps {
   getSpool: (id: number) => Promise<Spool>;
   findFilamentByExternalId: (externalId: string) => Promise<Filament | null>;
   createFilamentFromExternal: (ext: ExternalFilament) => Promise<Filament>;
+  createManualFilament: (f: ManualFilament) => Promise<Filament>;
   createSpool: (body: CreateSpoolBody) => Promise<Spool>;
   deleteSpool: (id: number) => Promise<void>;
   linkTagUid: (spoolId: number, uid: string, opts: { move: boolean }) => Promise<unknown>;
@@ -72,6 +74,14 @@ export async function registerSpool(input: RegisterInput, deps: RegisterDeps): P
       price: source.price,
       spool_weight: source.spool_weight,
       location: source.location,
+    };
+  } else if (input.source.kind === 'manual') {
+    const filament = await deps.createManualFilament(input.source.filament);
+    createdFilament = true;
+    defaults = {
+      filament_id: filament.id,
+      initial_weight: input.source.filament.weight,
+      spool_weight: input.source.filament.spool_weight,
     };
   } else {
     const ext = input.source.filament;

@@ -32,6 +32,13 @@ const swatchOf = (f: ExternalFilament) => ({
   multi_color_direction: f.multi_color_direction ?? null,
 }) as unknown as Filament;
 
+const MATERIALS: Record<string, number> = { PLA: 1.24, PETG: 1.27, ABS: 1.04, ASA: 1.07, TPU: 1.21, PC: 1.2, PA: 1.14, PVA: 1.23 };
+const COLORS: { name: string; hex: string }[] = [
+  { name: 'Black', hex: '000000' }, { name: 'White', hex: 'FFFFFF' }, { name: 'Gray', hex: '808080' },
+  { name: 'Red', hex: 'E02020' }, { name: 'Orange', hex: 'FF8000' }, { name: 'Yellow', hex: 'FFD900' },
+  { name: 'Green', hex: '20A040' }, { name: 'Blue', hex: '2060E0' }, { name: 'Purple', hex: '8040C0' },
+];
+
 const toNumber = (v: string) => (v.trim() === '' ? undefined : Number(v));
 
 /**
@@ -53,6 +60,9 @@ export function KioskRegisterSpool({ uid, onCancel, onCreated }: {
   const [locations, setLocations] = useState<string[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [manual, setManual] = useState({
+    vendor: '', name: '', material: 'PLA', color: '', diameter: '1.75', density: '1.24', weight: '1000', spool_weight: '',
+  });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -107,29 +117,50 @@ export function KioskRegisterSpool({ uid, onCancel, onCreated }: {
     }
   };
 
-  const submit = async () => {
-    if (!picked || submitting) return;
+  const submit = () => {
+    if (!picked) return;
     const source: RegisterSource = picked.kind === 'clone'
       ? { kind: 'clone', spoolId: picked.spool.id }
       : { kind: 'external', filament: picked.filament };
+    return post(source, {
+      initial_weight: toNumber(form.initial_weight),
+      spool_weight: toNumber(form.spool_weight),
+      price: toNumber(form.price),
+      location: form.location,
+      lot_nr: form.lot_nr,
+      comment: form.comment,
+    });
+  };
+
+  const manualValid = manual.name.trim() !== '' && manual.material.trim() !== ''
+    && Number(manual.diameter) > 0 && Number(manual.density) > 0;
+
+  const submitManual = () => {
+    if (!manualValid) return;
+    return post({
+      kind: 'manual',
+      filament: {
+        vendor: manual.vendor.trim() || undefined,
+        name: manual.name.trim(),
+        material: manual.material.trim(),
+        color_hex: manual.color || undefined,
+        diameter: Number(manual.diameter),
+        density: Number(manual.density),
+        weight: toNumber(manual.weight),
+        spool_weight: toNumber(manual.spool_weight),
+      },
+    }, {});
+  };
+
+  const post = async (source: RegisterSource, overrides: Record<string, unknown>) => {
+    if (submitting) return;
     setSubmitting(true);
     setError(null);
     try {
       const res = await fetch('/api/spools/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          uid,
-          source,
-          overrides: {
-            initial_weight: toNumber(form.initial_weight),
-            spool_weight: toNumber(form.spool_weight),
-            price: toNumber(form.price),
-            location: form.location,
-            lot_nr: form.lot_nr,
-            comment: form.comment,
-          },
-        }),
+        body: JSON.stringify({ uid, source, overrides }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
@@ -216,6 +247,7 @@ export function KioskRegisterSpool({ uid, onCancel, onCreated }: {
           <TabsList className="w-full h-14">
             <TabsTrigger value="clone" className="flex-1 h-14 text-lg">Copy a spool</TabsTrigger>
             <TabsTrigger value="db" className="flex-1 h-14 text-lg">SpoolmanDB</TabsTrigger>
+            <TabsTrigger value="manual" className="flex-1 h-14 text-lg">New filament</TabsTrigger>
           </TabsList>
           <TabsContent value="clone" className="mt-3">
             {loadError ? (
@@ -254,7 +286,78 @@ export function KioskRegisterSpool({ uid, onCancel, onCreated }: {
               ))}
             </div>
           </TabsContent>
+          <TabsContent value="manual" className="mt-3 space-y-3">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label htmlFor="man-vendor" className="text-base">Brand</Label>
+                <Input id="man-vendor" value={manual.vendor} className="h-12 text-lg"
+                  onChange={e => setManual(m => ({ ...m, vendor: e.target.value }))} />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="man-name" className="text-base">Name</Label>
+                <Input id="man-name" value={manual.name} className="h-12 text-lg" placeholder="e.g. Galaxy Black"
+                  onChange={e => setManual(m => ({ ...m, name: e.target.value }))} />
+              </div>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-base">Material</Label>
+              <div className="flex flex-wrap gap-2">
+                {Object.keys(MATERIALS).map(mat => (
+                  <Button key={mat} type="button" className="h-12 px-4 text-base"
+                    variant={manual.material === mat ? 'default' : 'outline'}
+                    onClick={() => setManual(m => ({ ...m, material: mat, density: String(MATERIALS[mat]) }))}>
+                    {mat}
+                  </Button>
+                ))}
+              </div>
+            </div>
+            <div className="space-y-1">
+              <Label className="text-base">Color</Label>
+              <div className="flex flex-wrap gap-2">
+                {COLORS.map(c => (
+                  <button key={c.hex} type="button" aria-label={c.name} title={c.name}
+                    onClick={() => setManual(m => ({ ...m, color: c.hex }))}
+                    className={`h-12 w-12 rounded-full border-2 ${manual.color === c.hex ? 'border-primary ring-2 ring-primary' : 'border-border'}`}
+                    style={{ backgroundColor: `#${c.hex}` }} />
+                ))}
+                <Input value={manual.color} placeholder="hex" maxLength={8} className="h-12 w-28 text-lg font-mono"
+                  onChange={e => setManual(m => ({ ...m, color: e.target.value.replace(/[^0-9a-fA-F]/g, '').toUpperCase() }))} />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label className="text-base">Diameter (mm)</Label>
+                <div className="flex gap-2">
+                  {['1.75', '2.85'].map(d => (
+                    <Button key={d} type="button" className="h-12 flex-1 text-base"
+                      variant={manual.diameter === d ? 'default' : 'outline'}
+                      onClick={() => setManual(m => ({ ...m, diameter: d }))}>{d}</Button>
+                  ))}
+                </div>
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="man-density" className="text-base">Density (g/cm³)</Label>
+                <Input id="man-density" inputMode="decimal" value={manual.density} className="h-12 text-lg"
+                  onChange={e => setManual(m => ({ ...m, density: e.target.value }))} />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="man-weight" className="text-base">Net weight (g)</Label>
+                <Input id="man-weight" inputMode="decimal" value={manual.weight} className="h-12 text-lg"
+                  onChange={e => setManual(m => ({ ...m, weight: e.target.value }))} />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="man-spool" className="text-base">Empty spool (g)</Label>
+                <Input id="man-spool" inputMode="decimal" value={manual.spool_weight} className="h-12 text-lg"
+                  onChange={e => setManual(m => ({ ...m, spool_weight: e.target.value }))} />
+              </div>
+            </div>
+            <Button size="lg" className="w-full h-16 text-xl" onClick={submitManual} disabled={!manualValid || submitting}>
+              {submitting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <PlusCircle className="h-4 w-4 mr-2" />}
+              Create and assign
+            </Button>
+          </TabsContent>
         </Tabs>
+        {error && <p className="text-base text-destructive text-center">{error}</p>}
         <Button variant="outline" className="w-full h-14 text-lg" onClick={onCancel}>Cancel</Button>
       </div>
     </div>

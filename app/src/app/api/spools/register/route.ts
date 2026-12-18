@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/db';
-import { SpoolmanClient, TagHeldError, type ExternalFilament } from '@/lib/api/spoolman';
+import { SpoolmanClient, TagHeldError, type ExternalFilament, type ManualFilament } from '@/lib/api/spoolman';
 import { createActivityLog } from '@/lib/activity-log';
 import { registerSpool, type RegisterOverrides, type RegisterSource } from '@/lib/register-spool';
 import { normalizeTagUid } from '@/lib/scan-codes';
@@ -13,6 +13,26 @@ function parseSource(raw: unknown): RegisterSource | null {
   if (!raw || typeof raw !== 'object') return null;
   const src = raw as Record<string, unknown>;
   if (src.kind === 'clone' && isPositiveSafeInt(src.spoolId)) return { kind: 'clone', spoolId: src.spoolId };
+  if (src.kind === 'manual' && src.filament && typeof src.filament === 'object') {
+    const f = src.filament as Record<string, unknown>;
+    const name = str(f.name, 64);
+    const material = str(f.material, 64);
+    const diameter = num(f.diameter);
+    const density = num(f.density);
+    const color = typeof f.color_hex === 'string' ? f.color_hex.replace(/^#/, '') : '';
+    if (!name || !material || !diameter || !density || (color && !/^[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/.test(color))) return null;
+    const manual: ManualFilament = {
+      vendor: str(f.vendor, 64),
+      name,
+      material,
+      diameter,
+      density,
+      weight: num(f.weight),
+      spool_weight: num(f.spool_weight),
+      ...(color ? { color_hex: color.toUpperCase() } : {}),
+    };
+    return { kind: 'manual', filament: manual };
+  }
   if (src.kind === 'external' && src.filament && typeof src.filament === 'object') {
     const f = src.filament as Partial<ExternalFilament>;
     if (typeof f.id === 'string' && typeof f.manufacturer === 'string' && typeof f.name === 'string'
@@ -35,7 +55,7 @@ export async function POST(request: NextRequest) {
     const uid = typeof parsed.data.uid === 'string' ? normalizeTagUid(parsed.data.uid) : '';
     if (!uid) return NextResponse.json({ error: 'uid must be a tag UID' }, { status: 400 });
     const source = parseSource(parsed.data.source);
-    if (!source) return NextResponse.json({ error: 'source must be a spool to copy or a SpoolmanDB filament' }, { status: 400 });
+    if (!source) return NextResponse.json({ error: 'source must be a spool to copy, a SpoolmanDB filament, or a filament with a name, material, diameter and density' }, { status: 400 });
     const o = (parsed.data.overrides ?? {}) as Record<string, unknown>;
     const overrides: RegisterOverrides = {
       initial_weight: num(o.initial_weight),
@@ -60,6 +80,7 @@ export async function POST(request: NextRequest) {
       getSpool: id => client.getSpool(id),
       findFilamentByExternalId: id => client.findFilamentByExternalId(id),
       createFilamentFromExternal: ext => client.createFilamentFromExternal(ext),
+      createManualFilament: f => client.createManualFilament(f),
       createSpool: body => client.createSpool(body),
       deleteSpool: id => client.deleteSpool(id),
       linkTagUid: (id, u, opts) => client.linkTagUid(id, u, opts),

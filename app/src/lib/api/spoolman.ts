@@ -72,6 +72,19 @@ export interface ExternalFilament {
   bed_temp?: number | null;
 }
 
+/** A filament typed in by hand when it is in neither Spoolman nor SpoolmanDB. */
+export interface ManualFilament {
+  vendor?: string;
+  name: string;
+  material: string;
+  /** Hex without the #, e.g. FF0000. */
+  color_hex?: string;
+  diameter: number;
+  density: number;
+  weight?: number;
+  spool_weight?: number;
+}
+
 /** What Spoolman's POST /spool takes (only what this app sets). */
 export interface CreateSpoolBody {
   filament_id: number;
@@ -874,6 +887,32 @@ export class SpoolmanClient {
     return this.fetch('/vendor', {
       method: 'POST',
       body: JSON.stringify({ name: externalId, external_id: externalId }),
+    });
+  }
+
+  /** The vendor with this exact name (any case), created if missing. */
+  async getOrCreateVendorByName(name: string): Promise<Vendor> {
+    const found: Vendor[] = await this.fetch(`/vendor?${new URLSearchParams({ name: `"${name.replace(/"/g, '')}"` })}`);
+    const exact = found.find(v => v.name.toLowerCase() === name.toLowerCase());
+    if (exact) return exact;
+    return this.fetch('/vendor', { method: 'POST', body: JSON.stringify({ name }) });
+  }
+
+  /** Create a filament from hand-typed details, with its vendor if one is named. */
+  async createManualFilament(f: ManualFilament): Promise<Filament> {
+    const vendor = f.vendor?.trim() ? await this.getOrCreateVendorByName(f.vendor.trim()) : null;
+    return this.fetch('/filament', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: f.name,
+        material: f.material,
+        vendor_id: vendor?.id,
+        density: f.density,
+        diameter: f.diameter,
+        weight: f.weight,
+        spool_weight: f.spool_weight,
+        color_hex: f.color_hex,
+      }),
     });
   }
 

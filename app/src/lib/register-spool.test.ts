@@ -12,6 +12,7 @@ function deps(over: Partial<RegisterDeps> = {}): RegisterDeps {
     getSpool: vi.fn(async (id: number) => spool(id, { price: 20, location: 'Shelf', spool_weight: 200 })),
     findFilamentByExternalId: vi.fn(async () => null),
     createFilamentFromExternal: vi.fn(async () => filament(9, { weight: 1000, spool_weight: 140 })),
+    createManualFilament: vi.fn(async () => filament(11)),
     createSpool: vi.fn(async () => spool(42)),
     deleteSpool: vi.fn(async () => {}),
     linkTagUid: vi.fn(async () => ({})),
@@ -61,6 +62,15 @@ describe('registerSpool', () => {
     expect(d.createFilamentFromExternal).toHaveBeenCalledWith(ext);
     expect(d.createSpool).toHaveBeenCalledWith({ filament_id: 9, initial_weight: 500, spool_weight: 140 });
     expect(r.createdFilament).toBe(true);
+  });
+
+  it('creates a filament and spool from hand-typed details', async () => {
+    const d = deps();
+    const manual = { vendor: 'Acme', name: 'Blue', material: 'PETG', diameter: 1.75, density: 1.27, weight: 750, spool_weight: 180, color_hex: '0000FF' };
+    const r = await registerSpool({ uid: '04a2b3c4', source: { kind: 'manual', filament: manual }, overrides: { price: 25 } }, d);
+    expect(d.createManualFilament).toHaveBeenCalledWith(manual);
+    expect(d.createSpool).toHaveBeenCalledWith({ filament_id: 11, initial_weight: 750, spool_weight: 180, price: 25 });
+    expect(r).toEqual({ spoolId: 42, existing: false, createdFilament: true });
   });
 
   it('deletes the new spool and rethrows when the tag cannot be linked', async () => {

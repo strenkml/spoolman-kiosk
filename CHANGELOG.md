@@ -5,6 +5,11 @@ All notable changes to Spoolman Kiosk will be documented in this file. Spoolman 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.7] - 2026-12-18
+
+### Added
+- New filament tab in the kiosk's new spool form, next to Copy a spool and SpoolmanDB. It creates the filament (brand, name, material, color, diameter, density, weights) and the spool by hand, for filaments that are in neither Spoolman nor SpoolmanDB.
+
 ## [2.3.6] - 2026-12-18
 
 ### Changed
