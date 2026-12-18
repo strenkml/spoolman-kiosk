@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { SpoolColorSwatch } from '@/components/spool-color-swatch';
 import { SpoolPickList } from '@/components/spool-pick-list';
+import { KioskScale } from '@/components/kiosk-scale';
 import type { ExternalFilament, Filament, Spool } from '@/lib/api/spoolman';
 import type { RegisterSource } from '@/lib/register-spool';
 
@@ -141,22 +142,22 @@ export function KioskRegisterSpool({ uid, onCancel, onCreated }: {
 
   const field = (key: keyof typeof form, label: string, opts: { numeric?: boolean; list?: string } = {}) => (
     <div className="space-y-1">
-      <Label htmlFor={`reg-${key}`}>{label}</Label>
+      <Label htmlFor={`reg-${key}`} className="text-base">{label}</Label>
       <Input
         id={`reg-${key}`}
         value={form[key]}
         inputMode={opts.numeric ? 'decimal' : undefined}
         list={opts.list}
         onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}
-        className="h-11"
+        className="h-12 text-lg"
       />
     </div>
   );
 
   const header = (
     <div className="text-center">
-      <h1 className="text-xl font-bold">New spool</h1>
-      <p className="text-sm text-muted-foreground mt-1">
+      <h1 className="text-3xl font-bold">New spool</h1>
+      <p className="text-base text-muted-foreground mt-1">
         Tag <span className="font-mono">{uid}</span> is not registered yet
       </p>
     </div>
@@ -167,14 +168,15 @@ export function KioskRegisterSpool({ uid, onCancel, onCreated }: {
       ? `${picked.spool.filament.vendor?.name ? `${picked.spool.filament.vendor.name} ` : ''}${picked.spool.filament.name || picked.spool.filament.material}`
       : `${picked.filament.manufacturer} ${picked.filament.name}`;
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-[clamp(1rem,4vw,2rem)]">
-        <div className="w-full max-w-md space-y-4">
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+        <KioskScale />
+        <div className="w-full max-w-2xl space-y-4">
           {header}
           <div className="flex items-center gap-3 rounded-lg border p-3">
             <SpoolColorSwatch filament={picked.kind === 'clone' ? picked.spool.filament : swatchOf(picked.filament)} size="h-8 w-8" />
             <div className="min-w-0">
               <p className="font-medium truncate">{title}</p>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 {picked.kind === 'clone' ? `Copy of spool #${picked.spool.id}` : 'From SpoolmanDB'}
                 {' • '}{picked.kind === 'clone' ? picked.spool.filament.material : picked.filament.material}
               </p>
@@ -192,11 +194,11 @@ export function KioskRegisterSpool({ uid, onCancel, onCreated }: {
             {locations.map(l => <option key={l} value={l} />)}
           </datalist>
           {error && <p className="text-sm text-destructive text-center">{error}</p>}
-          <Button size="lg" className="w-full" onClick={submit} disabled={submitting}>
+          <Button size="lg" className="w-full h-16 text-xl" onClick={submit} disabled={submitting}>
             {submitting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <PlusCircle className="h-4 w-4 mr-2" />}
             Create and assign
           </Button>
-          <Button variant="ghost" className="w-full" onClick={() => setPicked(null)} disabled={submitting}>
+          <Button variant="outline" className="w-full h-14 text-lg" onClick={() => setPicked(null)} disabled={submitting}>
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back
           </Button>
@@ -206,13 +208,14 @@ export function KioskRegisterSpool({ uid, onCancel, onCreated }: {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-[clamp(1rem,4vw,2rem)]">
-      <div className="w-full max-w-md space-y-4">
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+      <KioskScale />
+      <div className="w-full max-w-2xl space-y-4">
         {header}
         <Tabs defaultValue="clone">
-          <TabsList className="w-full">
-            <TabsTrigger value="clone" className="flex-1 h-10">Copy a spool</TabsTrigger>
-            <TabsTrigger value="db" className="flex-1 h-10">SpoolmanDB</TabsTrigger>
+          <TabsList className="w-full h-14">
+            <TabsTrigger value="clone" className="flex-1 h-14 text-lg">Copy a spool</TabsTrigger>
+            <TabsTrigger value="db" className="flex-1 h-14 text-lg">SpoolmanDB</TabsTrigger>
           </TabsList>
           <TabsContent value="clone" className="mt-3">
             {loadError ? (
@@ -220,7 +223,7 @@ export function KioskRegisterSpool({ uid, onCancel, onCreated }: {
             ) : spools === null ? (
               <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
             ) : (
-              <SpoolPickList spools={cloneList} onPick={spool => pick({ kind: 'clone', spool })} />
+              <SpoolPickList touch spools={cloneList} onPick={spool => pick({ kind: 'clone', spool })} />
             )}
           </TabsContent>
           <TabsContent value="db" className="mt-3 space-y-2">
@@ -234,25 +237,25 @@ export function KioskRegisterSpool({ uid, onCancel, onCreated }: {
             {shownResults && shownResults.length === 0 && (
               <p className="text-sm text-muted-foreground text-center py-3">No matches in SpoolmanDB</p>
             )}
-            <div className="space-y-2 max-h-[320px] overflow-y-auto">
+            <div className="space-y-2 max-h-[45vh] overflow-y-auto">
               {(shownResults ?? []).map(f => (
                 <Button
                   key={f.id}
                   variant="outline"
-                  className="w-full justify-start h-auto py-2.5 px-3"
+                  className="w-full justify-start h-auto min-h-16 py-3 px-4"
                   onClick={() => pick({ kind: 'external', filament: f })}
                 >
                   <SpoolColorSwatch filament={swatchOf(f)} size="h-6 w-6" />
                   <div className="text-left ml-2 min-w-0 flex-1">
-                    <p className="font-medium truncate">{f.manufacturer} {f.name}</p>
-                    <p className="text-xs text-muted-foreground">{f.material} • {f.weight}g • {f.diameter}mm</p>
+                    <p className="font-medium text-base truncate">{f.manufacturer} {f.name}</p>
+                    <p className="text-sm text-muted-foreground">{f.material} • {f.weight}g • {f.diameter}mm</p>
                   </div>
                 </Button>
               ))}
             </div>
           </TabsContent>
         </Tabs>
-        <Button variant="ghost" className="w-full" onClick={onCancel}>Cancel</Button>
+        <Button variant="outline" className="w-full h-14 text-lg" onClick={onCancel}>Cancel</Button>
       </div>
     </div>
   );

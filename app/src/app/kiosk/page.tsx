@@ -13,6 +13,7 @@ import { isKioskMode, enableKioskMode, disableKioskMode } from '@/lib/kiosk';
 import { formatDecodedTagSummary } from '@/lib/openprinttag';
 import { normalizeTagUid, scanTargetPath } from '@/lib/scan-codes';
 import { KioskRegisterSpool } from '@/components/kiosk-register-spool';
+import { KioskScale } from '@/components/kiosk-scale';
 import { lookUpScanCode, scanOpenPrintTag } from '@/lib/scan-client';
 import type { RelayTagScan } from '@/lib/spoolman-tag-relay';
 import { useSpoolmanTagRelay } from '@/lib/use-spoolman-tag-relay';
@@ -326,7 +327,7 @@ export default function KioskPage() {
           aria-label="Spoolman tag reader"
           value={relay.selection}
           onChange={(e) => relay.setSelection(e.target.value)}
-          className="flex h-9 flex-1 min-w-0 rounded-md border border-input bg-background px-2.5 text-xs"
+          className="flex h-12 flex-1 min-w-0 rounded-md border border-input bg-background px-3 text-sm"
         >
           <option value="">USB keyboard / manual only</option>
           <option value="any">Any Spoolman reader</option>
@@ -343,7 +344,7 @@ export default function KioskPage() {
           type="button"
           variant="outline"
           size="icon"
-          className="h-9 w-9 shrink-0"
+          className="h-12 w-12 shrink-0"
           onClick={() => void relay.refreshReaders()}
           disabled={relay.loadingReaders}
           title="Refresh readers seen by Spoolman"
@@ -400,7 +401,7 @@ export default function KioskPage() {
   // Unknown tag: register a new spool for it
   if (registerUid) {
     return (
-      <KioskRegisterSpool
+      <><KioskScale /><KioskRegisterSpool
         uid={registerUid}
         onCancel={() => setRegisterUid(null)}
         onCreated={(spoolId) => {
@@ -408,14 +409,14 @@ export default function KioskPage() {
           armNavigationResetFallback();
           router.push(`/scan/spool/${spoolId}`);
         }}
-      />
+      /></>
     );
   }
 
   // Filament-linked tag picker in kiosk mode
   if (filamentPick) {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-[clamp(1rem,4vw,2rem)]">
+      <><KioskScale /><div className="min-h-screen bg-background flex flex-col items-center justify-center p-[clamp(1rem,4vw,2rem)]">
         <div className="w-full max-w-md space-y-4">
           <div className="text-center">
             <h1 className="text-xl font-bold">
@@ -433,7 +434,7 @@ export default function KioskPage() {
                 key={spool.id}
                 variant="outline"
                 size="lg"
-                className="w-full justify-start h-auto py-3 px-4"
+                className="w-full justify-start h-auto min-h-16 py-3 px-4"
                 onClick={() => router.push(`/scan/spool/${spool.id}`)}
               >
                 <SpoolColorSwatch filament={spool.filament} size="h-6 w-6" />
@@ -462,14 +463,14 @@ export default function KioskPage() {
             Cancel
           </Button>
         </div>
-      </div>
+      </div></>
     );
   }
 
   // Unmatched OpenPrintTag confirmation in kiosk mode
   if (pendingOpenPrintTag?.decoded) {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-[clamp(1rem,4vw,2rem)]">
+      <><KioskScale /><div className="min-h-screen bg-background flex flex-col items-center justify-center p-[clamp(1rem,4vw,2rem)]">
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <CardTitle>New OpenPrintTag Spool</CardTitle>
@@ -483,7 +484,7 @@ export default function KioskPage() {
             )}
             <Button
               size="lg"
-              className="w-full"
+              className="w-full h-14"
               onClick={handleCreateFromOpenPrintTag}
               disabled={creatingFromTag}
             >
@@ -505,13 +506,13 @@ export default function KioskPage() {
             </Button>
           </CardContent>
         </Card>
-      </div>
+      </div></>
     );
   }
 
   // Idle screen: waiting for NFC scan
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-[clamp(1rem,4vw,2rem)]">
+    <><KioskScale /><div className="min-h-screen bg-background flex flex-col items-center justify-center p-[clamp(1rem,4vw,2rem)]">
       <div className="flex-1 flex flex-col items-center justify-center w-full max-w-sm">
         <Nfc className="h-[clamp(3rem,15vw,6rem)] w-[clamp(3rem,15vw,6rem)] text-muted-foreground/50 mb-[clamp(0.5rem,3vw,1.5rem)]" />
         <h1 className="text-[clamp(1.25rem,5vw,2rem)] font-bold text-center mb-[clamp(0.25rem,1.5vw,0.5rem)]">
@@ -529,7 +530,7 @@ export default function KioskPage() {
               setNotFound(null);
             }}
             placeholder="Waiting for scan..."
-            className="text-center text-[clamp(0.875rem,3.5vw,1.125rem)] h-[clamp(2.5rem,8vw,3rem)]"
+            className="text-center text-lg h-14"
             autoFocus={!relay.selection}
           />
         </form>
@@ -549,10 +550,10 @@ export default function KioskPage() {
       </div>
       <button
         onClick={handleExit}
-        className="text-[clamp(0.625rem,2.5vw,0.75rem)] text-muted-foreground/40 hover:text-muted-foreground py-[clamp(0.5rem,2vw,1rem)]"
+        className="text-sm text-muted-foreground/60 hover:text-muted-foreground min-h-12 px-6"
       >
         Exit Kiosk Mode
       </button>
-    </div>
+    </div></>
   );
 }

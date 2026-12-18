@@ -17,6 +17,7 @@ import {
 import { toast } from 'sonner';
 import { ArrowLeft, Loader2, CheckCircle2 } from 'lucide-react';
 import { SpoolColorSwatch } from '@/components/spool-color-swatch';
+import { KioskScale } from '@/components/kiosk-scale';
 import type { Spool } from '@/lib/api/spoolman';
 import { isKioskMode, disableKioskMode } from '@/lib/kiosk';
 import { assignSpool } from '@/lib/scan-client';
@@ -31,6 +32,20 @@ interface TrayOption {
   amsName?: string;
   /** The spool assigned there now. */
   spoolId?: number;
+}
+
+/** Trays by printer, then by AMS unit, in the order Home Assistant lists them. */
+function groupTrays(trays: TrayOption[]): { printer: string; units: { name: string; trays: TrayOption[] }[] }[] {
+  const printers: { printer: string; units: { name: string; trays: TrayOption[] }[] }[] = [];
+  for (const tray of trays) {
+    let printer = printers.find(p => p.printer === tray.printer);
+    if (!printer) { printer = { printer: tray.printer, units: [] }; printers.push(printer); }
+    const unitName = tray.amsName ?? '';
+    let unit = printer.units.find(u => u.name === unitName);
+    if (!unit) { unit = { name: unitName, trays: [] }; printer.units.push(unit); }
+    unit.trays.push(tray);
+  }
+  return printers;
 }
 
 export default function SpoolAssignPage({
@@ -206,16 +221,17 @@ export default function SpoolAssignPage({
   // Kiosk mode — success screen
   if (kioskMode && kioskSuccess) {
     return (
-      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-[clamp(1rem,4vw,2rem)]">
-        <CheckCircle2 className="h-[clamp(3rem,15vw,5rem)] w-[clamp(3rem,15vw,5rem)] text-green-500 mb-[clamp(0.5rem,2vw,1rem)]" />
-        <h1 className="text-[clamp(1.25rem,5vw,2rem)] font-bold text-center text-green-500">
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-8">
+        <KioskScale />
+        <CheckCircle2 className="h-20 w-20 text-green-500 mb-4" />
+        <h1 className="text-3xl font-bold text-center text-green-500">
           Assigned!
         </h1>
-        <p className="text-[clamp(0.75rem,3vw,1rem)] text-muted-foreground text-center mt-[clamp(0.25rem,1vw,0.5rem)]">
+        <p className="text-lg text-muted-foreground text-center mt-2">
           {spool?.filament.name || spool?.filament.material} &rarr; {kioskSuccess}
         </p>
         {kioskWarning && (
-          <p className="text-[clamp(0.7rem,2.75vw,0.9rem)] text-amber-600 dark:text-amber-400 text-center mt-2 max-w-md">
+          <p className="text-base text-amber-600 dark:text-amber-400 text-center mt-2 max-w-md">
             {kioskWarning}
           </p>
         )}
@@ -226,21 +242,22 @@ export default function SpoolAssignPage({
   // Kiosk mode — touch-optimized layout
   if (kioskMode) {
     return (
-      <div className="min-h-screen bg-background flex flex-col p-[clamp(0.75rem,3vw,1.5rem)]">
+      <div className="min-h-screen bg-background flex flex-col p-4 max-w-5xl mx-auto w-full">
+        <KioskScale />
         {/* Loading */}
         {loading && (
           <div className="flex-1 flex items-center justify-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary" />
+            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary" />
           </div>
         )}
 
         {/* Error */}
         {!loading && error && (
           <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
-            <p className="text-[clamp(0.875rem,3.5vw,1.125rem)] text-destructive">{error}</p>
+            <p className="text-lg text-destructive">{error}</p>
             <Link
               href="/kiosk"
-              className="text-[clamp(0.75rem,3vw,0.875rem)] text-primary hover:underline"
+              className="inline-flex items-center justify-center min-h-14 px-6 rounded-lg border text-base font-medium text-primary"
             >
               Back to scanner
             </Link>
@@ -251,14 +268,14 @@ export default function SpoolAssignPage({
         {!loading && !error && spool && (
           <>
             {/* Spool Info */}
-            <div className="flex items-center gap-[clamp(0.5rem,2vw,0.75rem)] p-[clamp(0.5rem,2vw,0.75rem)] rounded-lg border bg-muted/50 mb-[clamp(0.75rem,3vw,1rem)]">
-              <SpoolColorSwatch filament={spool.filament} size="h-12 w-12" />
+            <div className="flex items-center gap-4 p-3 rounded-lg border bg-muted/50 mb-4">
+              <SpoolColorSwatch filament={spool.filament} size="h-14 w-14" />
               <div className="flex-1 min-w-0">
-                <p className="text-[clamp(0.875rem,3.5vw,1.25rem)] font-semibold truncate">
+                <p className="text-xl font-semibold truncate">
                   {spool.filament.vendor?.name ? `${spool.filament.vendor.name} ` : ''}
                   {spool.filament.name || spool.filament.material}
                 </p>
-                <p className="text-[clamp(0.625rem,2.5vw,0.875rem)] text-muted-foreground">
+                <p className="text-base text-muted-foreground">
                   {spool.filament.material} &bull; #{spool.id} &bull;{' '}
                   {Math.round(spool.remaining_weight)}g
                 </p>
@@ -267,18 +284,18 @@ export default function SpoolAssignPage({
 
             {/* One-tap recently scanned slot */}
             {scannedSlot && (
-              <div className="mb-[clamp(0.75rem,3vw,1rem)] rounded-xl border-2 border-primary bg-primary/5 p-[clamp(0.75rem,3vw,1rem)]">
-                <p className="text-[clamp(0.625rem,2.5vw,0.875rem)] font-medium text-primary mb-2">
+              <div className="mb-4 rounded-xl border-2 border-primary bg-primary/5 p-3">
+                <p className="text-base font-medium text-primary mb-2">
                   Put it in the slot you just scanned?
                 </p>
                 <button
                   type="button"
                   onClick={() => handleAssign(scannedSlot)}
                   disabled={assigning}
-                  className="w-full flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground py-[clamp(0.625rem,2.5vw,0.875rem)] px-4 text-[clamp(0.875rem,3.5vw,1.125rem)] font-semibold transition-opacity hover:opacity-90 disabled:opacity-50"
+                  className="w-full min-h-16 flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground px-4 text-xl font-semibold transition-opacity active:opacity-80 disabled:opacity-50"
                 >
                   {assigning && pendingTrayId === scannedSlot.id && (
-                    <Loader2 className="h-5 w-5 animate-spin" />
+                    <Loader2 className="h-6 w-6 animate-spin" />
                   )}
                   <span>
                     {scannedSlot.printer} &mdash; {slotLabel({ group: scannedSlot.amsName, label: scannedSlot.label })}
@@ -287,49 +304,52 @@ export default function SpoolAssignPage({
               </div>
             )}
 
-            {/* Tray Grid */}
+            {/* Slots, by printer and AMS unit */}
             {trays.length > 0 ? (
-              <>
-                <h2 className="text-[clamp(0.75rem,3vw,1rem)] font-medium text-muted-foreground mb-[clamp(0.5rem,2vw,0.75rem)]">
-                  Assign to tray:
-                </h2>
-                <div className="grid grid-cols-2 gap-[clamp(0.5rem,2vw,0.75rem)] flex-1 auto-rows-fr">
-                  {trays.map((tray) => (
-                    <button
-                      key={tray.id}
-                      onClick={() => handleAssign(tray)}
-                      disabled={assigning}
-                      className="flex flex-col items-center justify-center rounded-xl border-2 border-border p-[clamp(0.75rem,3vw,1.25rem)] transition-colors hover:border-primary hover:bg-accent active:bg-accent disabled:opacity-50"
-                    >
-                      {assigning && pendingTrayId === tray.id ? (
-                        <Loader2 className="h-[clamp(1.25rem,5vw,1.75rem)] w-[clamp(1.25rem,5vw,1.75rem)] animate-spin text-muted-foreground" />
-                      ) : (
-                        <>
-                          <span className="text-[clamp(1rem,4vw,1.5rem)] font-semibold">
-                            {tray.label}
-                          </span>
-                          {tray.amsName && (
-                            <span className="text-[clamp(0.625rem,2.5vw,0.875rem)] text-muted-foreground">
-                              {tray.amsName}
-                            </span>
-                          )}
-                          <span className="text-[clamp(0.5rem,2vw,0.75rem)] text-muted-foreground/70 mt-0.5">
-                            {tray.printer}
-                          </span>
-                        </>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </>
+              <div className="flex-1 space-y-5">
+                <h2 className="text-lg font-medium text-muted-foreground">Put it in:</h2>
+                {groupTrays(trays).map(group => (
+                  <section key={group.printer} className="space-y-3">
+                    <h3 className="text-2xl font-bold">{group.printer}</h3>
+                    {group.units.map(unit => (
+                      <div key={unit.name || '_'} className="space-y-2">
+                        {unit.name && (
+                          <h4 className="text-base font-medium text-muted-foreground">{unit.name}</h4>
+                        )}
+                        <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
+                          {unit.trays.map(tray => (
+                            <button
+                              key={tray.id}
+                              onClick={() => handleAssign(tray)}
+                              disabled={assigning}
+                              className="flex flex-col items-center justify-center min-h-24 rounded-xl border-2 border-border p-3 transition-colors active:border-primary active:bg-accent disabled:opacity-50"
+                            >
+                              {assigning && pendingTrayId === tray.id ? (
+                                <Loader2 className="h-7 w-7 animate-spin text-muted-foreground" />
+                              ) : (
+                                <>
+                                  <span className="text-xl font-semibold">{tray.label}</span>
+                                  {tray.spoolId !== undefined && (
+                                    <span className="text-sm text-muted-foreground mt-1">
+                                      has spool #{tray.spoolId}
+                                    </span>
+                                  )}
+                                </>
+                              )}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </section>
+                ))}
+              </div>
             ) : (
               <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
-                <p className="text-[clamp(0.75rem,3vw,0.875rem)] text-muted-foreground">
-                  No printers or trays found.
-                </p>
+                <p className="text-lg text-muted-foreground">No printers or trays found.</p>
                 <Link
                   href="/kiosk"
-                  className="text-[clamp(0.75rem,3vw,0.875rem)] text-primary hover:underline"
+                  className="inline-flex items-center justify-center min-h-14 px-6 rounded-lg border text-base font-medium text-primary"
                 >
                   Back to scanner
                 </Link>
@@ -339,12 +359,12 @@ export default function SpoolAssignPage({
         )}
 
         {/* Footer */}
-        <div className="flex items-center justify-between pt-[clamp(0.5rem,2vw,0.75rem)] mt-auto">
+        <div className="flex items-center justify-between pt-4 mt-auto">
           <Link
             href="/kiosk"
-            className="text-[clamp(0.625rem,2.5vw,0.75rem)] text-muted-foreground/60 hover:text-muted-foreground"
+            className="inline-flex items-center min-h-14 px-4 rounded-lg border text-lg font-medium"
           >
-            &larr; Back
+            &larr; Cancel
           </Link>
           <button
             onClick={() => {
@@ -355,7 +375,7 @@ export default function SpoolAssignPage({
               disableKioskMode();
               router.push('/');
             }}
-            className="text-[clamp(0.625rem,2.5vw,0.75rem)] text-muted-foreground/40 hover:text-muted-foreground"
+            className="min-h-14 px-4 text-sm text-muted-foreground/60"
           >
             Exit Kiosk Mode
           </button>
