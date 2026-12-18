@@ -1,9 +1,9 @@
 name: Build and Publish Docker Images
 
+# Images are published from version tags only. A push to master does not build,
+# because the release tag builds the same code again.
 on:
   push:
-    branches:
-      - master
     tags:
       - 'v*'
   # Builds the images without publishing them, so a pull request shows whether they still build
@@ -17,6 +17,8 @@ permissions:
 # Each image is built by Docker's reusable workflow, which builds every platform
 # natively on its own runner (arm64 on an Arm runner rather than under QEMU),
 # joins them into one multi-arch image, and signs the build's provenance.
+# No build cache: exporting it to GitHub Actions took longer than the build, and
+# it only saved the dependency install, since the app source changes every release.
 jobs:
   check-version:
     runs-on: ubuntu-latest
@@ -54,9 +56,6 @@ jobs:
       push: ${{ github.event_name != 'pull_request' }}
       platforms: linux/amd64,linux/arm64
       context: app
-      cache: true
-      cache-scope: app
-      cache-mode: max
       set-meta-labels: true
       meta-images: |
         ghcr.io/${{ github.repository_owner }}/spoolman-kiosk
@@ -89,9 +88,6 @@ jobs:
       push: ${{ github.event_name != 'pull_request' }}
       platforms: linux/amd64,linux/arm64
       context: homeassistant
-      cache: true
-      cache-scope: homeassistant
-      cache-mode: max
       set-meta-labels: true
       meta-images: |
         ghcr.io/${{ github.repository_owner }}/spoolman-kiosk-homeassistant
@@ -122,9 +118,6 @@ jobs:
       platforms: linux/amd64,linux/arm64
       context: .
       file: spoolman-kiosk-addon/Dockerfile
-      cache: true
-      cache-scope: addon
-      cache-mode: max
       set-meta-labels: true
       meta-images: |
         ghcr.io/${{ github.repository_owner }}/spoolman-kiosk-addon
