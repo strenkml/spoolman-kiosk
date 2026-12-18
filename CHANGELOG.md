@@ -5,6 +5,11 @@ All notable changes to Spoolman Kiosk will be documented in this file. Spoolman 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.6] - 2026-12-18
+
+### Changed
+- Kiosk screens scale with the screen size, so they are usable on a tablet instead of a small block in the middle of a large display. The slot picker groups slots by printer and AMS unit with large buttons, and the new spool form, scan screen and Cancel/Exit buttons have larger touch targets.
+
 ## [2.3.5] - 2026-12-18
 
 ### Added
