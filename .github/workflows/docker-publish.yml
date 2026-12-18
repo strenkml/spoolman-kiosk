@@ -3,14 +3,13 @@ name: Build and Publish Docker Images
 on:
   push:
     branches:
-      - main
-      - feature/creality-support
+      - master
     tags:
       - 'v*'
   # Builds the images without publishing them, so a pull request shows whether they still build
   pull_request:
     branches:
-      - main
+      - master
 
 permissions:
   contents: read
@@ -61,7 +60,6 @@ jobs:
       set-meta-labels: true
       meta-images: |
         ghcr.io/${{ github.repository_owner }}/spoolmansync
-        docker.io/gibz104/spoolmansync
       meta-tags: |
         # Set latest tag for main branch and version tags
         type=raw,value=latest,enable={{is_default_branch}}
@@ -70,8 +68,6 @@ jobs:
         type=semver,pattern={{version}}
         # Set major.minor tag (v1.0.0 -> 1.0)
         type=semver,pattern={{major}}.{{minor}}
-        # Beta tag for feature branches
-        type=raw,value=creality-beta,enable=${{ github.ref == 'refs/heads/feature/creality-support' }}
         # Names a pull request's build, which is never pushed
         type=ref,event=pr
     secrets:
@@ -79,9 +75,6 @@ jobs:
         - registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-        - registry: docker.io
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
   # Home Assistant image (multi-arch: amd64 + arm64)
   homeassistant:
@@ -102,22 +95,17 @@ jobs:
       set-meta-labels: true
       meta-images: |
         ghcr.io/${{ github.repository_owner }}/spoolmansync-homeassistant
-        docker.io/gibz104/spoolmansync-homeassistant
       meta-tags: |
         type=raw,value=latest,enable={{is_default_branch}}
         type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
         type=semver,pattern={{version}}
         type=semver,pattern={{major}}.{{minor}}
-        type=raw,value=creality-beta,enable=${{ github.ref == 'refs/heads/feature/creality-support' }}
         type=ref,event=pr
     secrets:
       registry-auths: |
         - registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-        - registry: docker.io
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
   # HA add-on image (multi-arch: amd64 + arm64)
   # Context is repo root since Dockerfile needs both app/ and spoolmansync-ha-addon/rootfs/
@@ -140,19 +128,14 @@ jobs:
       set-meta-labels: true
       meta-images: |
         ghcr.io/${{ github.repository_owner }}/spoolmansync-addon
-        docker.io/gibz104/spoolmansync-addon
       meta-tags: |
         type=raw,value=latest,enable={{is_default_branch}}
         type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
         type=semver,pattern={{version}}
         type=semver,pattern={{major}}.{{minor}}
-        type=raw,value=creality-beta,enable=${{ github.ref == 'refs/heads/feature/creality-support' }}
         type=ref,event=pr
     secrets:
       registry-auths: |
         - registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-        - registry: docker.io
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}

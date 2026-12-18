@@ -74,11 +74,11 @@ Choose the option that fits your setup:
 
 ### Option 1: Home Assistant Add-on (recommended for HA OS / Supervised)
 
-[![Open your Home Assistant instance and show the add app repository dialog with a specific repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fgibz104%2FSpoolmanSync)
+[![Open your Home Assistant instance and show the add app repository dialog with a specific repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fstrenkml%2Fspoolman-kiosk)
 
 1. Open **Settings -> Apps -> Install app -> ⋮ -> Repositories** (before HA 2026.2: **Settings -> Add-ons -> Add-on Store -> ⋮ -> Repositories**).
-2. Add `https://github.com/gibz104/SpoolmanSync`.
-3. Install **SpoolmanSync**, start it, and enable **Show in sidebar**.
+2. Add `https://github.com/strenkml/spoolman-kiosk`.
+3. Install **Spoolman Kiosk**, start it, and enable **Show in sidebar**.
 4. Open SpoolmanSync from the sidebar and enter your Spoolman URL in **Settings**.
 
 Requires [Spoolman](https://github.com/Donkie/Spoolman) plus [ha-bambulab](https://github.com/greghesp/ha-bambulab) (for Bambu Lab) or [ha_creality_ws](https://github.com/3dg1luk43/ha_creality_ws) (for Creality), both available in the Home Assistant Marketplace (formerly [HACS](https://hacs.xyz/)).

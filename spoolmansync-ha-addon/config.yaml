@@ -1,9 +1,9 @@
-name: SpoolmanSync
-version: "2.3.4"
+name: Spoolman Kiosk
+version: "2.3.5"
 slug: spoolmansync-ha-addon
 description: Automatic filament tracking for Bambu Lab and Creality printers with Spoolman
-url: https://github.com/gibz104/SpoolmanSync
-image: ghcr.io/gibz104/spoolmansync-addon
+url: https://github.com/strenkml/spoolman-kiosk
+image: ghcr.io/strenkml/spoolmansync-addon
 arch:
   - aarch64
   - amd64
@@ -12,7 +12,7 @@ arch:
 ingress: true
 ingress_port: 0
 panel_icon: mdi:target
-panel_title: SpoolmanSync
+panel_title: Spoolman Kiosk
 
 # API access for connecting to HA
 homeassistant_api: true
