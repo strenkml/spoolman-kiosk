@@ -13,10 +13,10 @@
  * ha_creality_ws surfaces the CFS slot's `rfid` attribute, which is Creality's
  * MATERIAL-TYPE code (PLA `00001`, PETG `00003`, ...) — shared by every spool of
  * that material and hand-settable on the printer. Storing it as a serial made
- * SpoolmanSync auto-assign whichever spool last carried that code, and steal the
+ * Spoolman Kiosk auto-assign whichever spool last carried that code, and steal the
  * code off its sibling spool on every print.
  *
- * Current SpoolmanSync automations send an empty tray_uuid for Creality, so this
+ * Current Spoolman Kiosk automations send an empty tray_uuid for Creality, so this
  * is a backstop for installs still running automations generated before that
  * change — an upgrade should not need a YAML re-apply to stop mis-assigning.
  */

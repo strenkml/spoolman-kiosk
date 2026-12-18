@@ -6,7 +6,7 @@ import { SpoolmanClient, normalizeTag, type Spool } from './api/spoolman';
  *
  * Auto-assignment used to compare the raw stored value with JSON.parse and a
  * strict ===, silently skipping any spool whose tag wasn't stored in exactly the
- * format SpoolmanSync writes. A tag entered by hand in Spoolman — bare, or with
+ * format Spoolman Kiosk writes. A tag entered by hand in Spoolman — bare, or with
  * different casing or stray whitespace — never matched, and the only symptom was
  * a log line claiming no matching spool existed.
  */
@@ -39,7 +39,7 @@ beforeEach(() => vi.restoreAllMocks());
 afterEach(() => vi.unstubAllGlobals());
 
 describe('normalizeTag', () => {
-  it('unwraps the JSON encoding SpoolmanSync writes', () => {
+  it('unwraps the JSON encoding Spoolman Kiosk writes', () => {
     expect(normalizeTag('"A1B2C3D4"')).toBe('a1b2c3d4');
   });
 
@@ -82,7 +82,7 @@ describe('normalizeTag', () => {
 });
 
 describe('findSpoolByTag', () => {
-  it('matches the tag SpoolmanSync stored itself', async () => {
+  it('matches the tag Spoolman Kiosk stored itself', async () => {
     installFetch([spoolWithTag(1, '"A1B2C3D4"')]);
     const client = new SpoolmanClient('http://spoolman');
     expect((await client.findSpoolByTag('A1B2C3D4'))?.id).toBe(1);

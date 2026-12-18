@@ -1,11 +1,11 @@
 #!/bin/sh
 
-# SpoolmanSync App Entrypoint
+# Spoolman Kiosk App Entrypoint
 # Runs database migrations and starts the app
 
 set -e
 
-echo "=== SpoolmanSync Starting ==="
+echo "=== Spoolman Kiosk Starting ==="
 
 migrate() {
     node node_modules/prisma/build/index.js migrate deploy

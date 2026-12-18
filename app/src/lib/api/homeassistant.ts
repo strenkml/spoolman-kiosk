@@ -275,7 +275,7 @@ export function generateRandomPassword(length: number = 16): string {
 
 /**
  * Complete HA onboarding automatically (for embedded mode)
- * Creates a service account for SpoolmanSync to use internally
+ * Creates a service account for Spoolman Kiosk to use internally
  * Returns the access token and service password if successful
  */
 export async function completeHAOnboarding(baseUrl: string): Promise<{
@@ -293,7 +293,7 @@ export async function completeHAOnboarding(baseUrl: string): Promise<{
     const servicePassword = generateRandomPassword();
 
     // Step 1: Create owner user for HA access
-    // This user is used both by SpoolmanSync (via access token) and by users to login to HA
+    // This user is used both by Spoolman Kiosk (via access token) and by users to login to HA
     const userResponse = await fetch(`${baseUrl}/api/onboarding/users`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -759,7 +759,7 @@ export class HomeAssistantClient {
 
   /**
    * Fetch states for a specific list of entity IDs with bounded concurrency.
-   * Isolates SpoolmanSync from unrelated Home Assistant integrations that break
+   * Isolates Spoolman Kiosk from unrelated Home Assistant integrations that break
    * global `GET /api/states` (for example, non-JSON-serializable state attributes).
    *
    * - Individual 404s (registered entity with no current state) are skipped.
@@ -988,7 +988,7 @@ export class HomeAssistantClient {
       // Unrelated HA integrations can crash global GET /api/states with HTTP 500
       // (e.g. non-JSON-serializable extra_state_attributes) or make it time out.
       // Because the WebSocket registry call already succeeded, fetch only our own
-      // Bambu / Creality sensor states individually so SpoolmanSync keeps working.
+      // Bambu / Creality sensor states individually so Spoolman Kiosk keeps working.
       const candidateIds = entities
         .filter((e) =>
           !e.disabled_by &&
@@ -1384,7 +1384,7 @@ export class HomeAssistantClient {
       );
       if (disabledPrintStatus.length > 0) {
         console.warn(
-          `[HA Discovery] Found ${disabledPrintStatus.length} disabled bambu_lab print_status entity(ies) (${disabledPrintStatus.map(e => e.entity_id).join(', ')}). Enable the print_status sensor in Home Assistant so SpoolmanSync can discover the printer.`
+          `[HA Discovery] Found ${disabledPrintStatus.length} disabled bambu_lab print_status entity(ies) (${disabledPrintStatus.map(e => e.entity_id).join(', ')}). Enable the print_status sensor in Home Assistant so Spoolman Kiosk can discover the printer.`
         );
       } else if (skippedPrintStatusNoDevice.length > 0) {
         console.warn(

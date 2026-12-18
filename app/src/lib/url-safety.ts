@@ -1,10 +1,10 @@
 /**
  * Checks for URLs and URL parts that come from a user or a request.
  *
- * SpoolmanSync has no login, so a request can come from anyone who can reach
+ * Spoolman Kiosk has no login, so a request can come from anyone who can reach
  * it. Anything from a request that ends up in a Home Assistant or Spoolman URL
  * goes through here first, so it can only ever reach the endpoint it was meant
- * for, with SpoolmanSync's login attached.
+ * for, with Spoolman Kiosk's login attached.
  */
 
 /**

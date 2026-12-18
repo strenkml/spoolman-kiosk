@@ -4,7 +4,7 @@ import { QRCodeSVG } from 'qrcode.react';
 import type { Spool } from '@/lib/api/spoolman';
 import type { ContentSettings, LayoutSettings } from '@/lib/label-sheet-config';
 
-// Inline SVG data URI for the SpoolmanSync icon (black strokes on white background)
+// Inline SVG data URI for the Spoolman Kiosk icon (black strokes on white background)
 const ICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="24" height="24" fill="white" stroke="none"/><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/></svg>';
 const ICON_DATA_URI = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(ICON_SVG)}`;
 

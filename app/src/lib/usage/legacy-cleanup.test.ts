@@ -63,7 +63,7 @@ describe('removeLegacyEntities', () => {
     expect(wasGlobalGetStatesCalled()).toBe(false);
   });
 
-  it('never removes the user\'s own entities, even orphaned ones named after SpoolmanSync', async () => {
+  it('never removes the user\'s own entities, even orphaned ones named after Spoolman Kiosk', async () => {
     const { ha, wasGlobalGetStatesCalled } = fakeHA(['sensor.spoolmansync_my_dashboard_total', 'automation.spoolmansync_notify_me']);
     expect(await removeLegacyEntities(ha)).toEqual([]);
     expect(wasGlobalGetStatesCalled()).toBe(false);

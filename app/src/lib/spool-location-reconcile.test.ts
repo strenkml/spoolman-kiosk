@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  * reconcileSpoolLocations() heals stale location labels after a printer is
  * renamed in Home Assistant (forum post 116). The dangerous failure modes are
  * (a) overwriting a location the user set by hand — including one that merely
- * LOOKS like a SpoolmanSync label — and (b) racing a concurrent assignment.
+ * LOOKS like a Spoolman Kiosk label — and (b) racing a concurrent assignment.
  * Most of these tests pin what the function must NOT touch.
  */
 

@@ -58,7 +58,7 @@ model ActivityLog {
   createdAt DateTime @default(now())
 }
 
-// Filament usage tracked by SpoolmanSync itself (see src/lib/usage): one row per print
+// Filament usage tracked by Spoolman Kiosk itself (see src/lib/usage): one row per print
 model PrintSession {
   id         String           @id @default(cuid())
   printer    String           // printer prefix

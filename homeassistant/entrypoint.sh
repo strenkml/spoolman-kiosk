@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# SpoolmanSync Home Assistant Entrypoint
+# Spoolman Kiosk Home Assistant Entrypoint
 # Initializes HA config on first run and starts Home Assistant
 
 set -e
@@ -8,7 +8,7 @@ set -e
 CONFIG_DIR="/config"
 DEFAULT_CONFIG_DIR="/default_config"
 
-echo "=== SpoolmanSync Home Assistant Starting ==="
+echo "=== Spoolman Kiosk Home Assistant Starting ==="
 echo "Config dir: $CONFIG_DIR"
 echo "Default config dir: $DEFAULT_CONFIG_DIR"
 
@@ -51,7 +51,7 @@ fi
 
 # Keep bundled integrations current on every start.
 # On first run they are copied above. On later runs (e.g. after pulling a newer
-# SpoolmanSync image, which is rebuilt with the latest ha-bambulab), refresh the
+# Spoolman Kiosk image, which is rebuilt with the latest ha-bambulab), refresh the
 # integrations we bundle whenever the bundled version is newer than what is
 # installed. This is what lets embedded-mode users receive ha-bambulab fixes by
 # just updating the image, with no manual steps. We never downgrade, so newer

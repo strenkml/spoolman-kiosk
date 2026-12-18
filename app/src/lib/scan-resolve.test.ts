@@ -6,7 +6,7 @@ import { resolveScanCode } from './scan-resolve';
 const spool = (id: number, extra: Record<string, string> = {}) => ({ id, extra, archived: false }) as unknown as Spool;
 
 describe('parseScanLink', () => {
-  it('reads SpoolmanSync and Spoolman spool and filament links (including v2 ?sel= URLs)', () => {
+  it('reads Spoolman Kiosk and Spoolman spool and filament links (including v2 ?sel= URLs)', () => {
     expect(parseScanLink('https://sync.example.com/scan/spool/12')).toEqual({ kind: 'spool', id: 12 });
     expect(parseScanLink('web+spoolman:s-7')).toEqual({ kind: 'spool', id: 7 });
     expect(parseScanLink('WEB+SPOOLMAN:S-7')).toEqual({ kind: 'spool', id: 7 });

@@ -219,7 +219,7 @@ export function nfcErrorMessage(err: unknown, fallback: string): string {
     case 'NotReadableError': return 'The phone\'s NFC is busy or switched off. Check that NFC is on in Android\'s settings.';
     case 'NetworkError': return 'The tag moved away before it was done. Hold it still and try again.';
     case 'AbortError': return 'NFC operation was cancelled.';
-    case 'SecurityError': return 'This page is not allowed to use NFC. Open SpoolmanSync on its own page in Chrome, not inside Home Assistant.';
+    case 'SecurityError': return 'This page is not allowed to use NFC. Open Spoolman Kiosk on its own page in Chrome, not inside Home Assistant.';
     default: return fallback;
   }
 }

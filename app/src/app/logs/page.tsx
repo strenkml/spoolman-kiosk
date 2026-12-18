@@ -505,7 +505,7 @@ export default function LogsPage() {
         </div>
 
         <p className="mb-4 text-xs text-muted-foreground">
-          By default, editing or deleting a usage event only updates SpoolmanSync statistics. It does not change the
+          By default, editing or deleting a usage event only updates Spoolman Kiosk statistics. It does not change the
           spool&apos;s remaining weight in Spoolman unless you opt in.
         </p>
 
@@ -656,7 +656,7 @@ export default function LogsPage() {
             <DialogHeader>
               <DialogTitle>Edit usage event</DialogTitle>
               <DialogDescription>
-                Correct the grams recorded for this usage event. This only updates SpoolmanSync statistics unless you
+                Correct the grams recorded for this usage event. This only updates Spoolman Kiosk statistics unless you
                 opt in to adjust Spoolman below.
               </DialogDescription>
             </DialogHeader>
@@ -702,7 +702,7 @@ export default function LogsPage() {
             <DialogHeader>
               <DialogTitle>Delete usage event</DialogTitle>
               <DialogDescription>
-                This removes the usage event from SpoolmanSync statistics. It does not change the spool&apos;s remaining
+                This removes the usage event from Spoolman Kiosk statistics. It does not change the spool&apos;s remaining
                 weight in Spoolman unless you opt in below.
               </DialogDescription>
             </DialogHeader>

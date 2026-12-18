@@ -29,7 +29,7 @@ export function proxy(request: NextRequest) {
       requestHost,
     )
   ) {
-    return NextResponse.json({ error: 'SpoolmanSync does not accept API requests from other websites' }, { status: 403 });
+    return NextResponse.json({ error: 'Spoolman Kiosk does not accept API requests from other websites' }, { status: 403 });
   }
 
   const response = NextResponse.next();

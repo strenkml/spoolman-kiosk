@@ -133,7 +133,7 @@ function ScanPageContent() {
           <CardHeader>
             <CardTitle>Read NFC Tag</CardTitle>
             <CardDescription>
-              Tap a spool&apos;s or slot&apos;s tag: one SpoolmanSync wrote, or one linked to a spool in Spoolman
+              Tap a spool&apos;s or slot&apos;s tag: one Spoolman Kiosk wrote, or one linked to a spool in Spoolman
             </CardDescription>
           </CardHeader>
           <CardContent>

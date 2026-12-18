@@ -8,7 +8,7 @@ import { buildLocationSuggestions } from '@/lib/spool-location';
 export const dynamic = 'force-dynamic';
 
 /**
- * Return the locations SpoolmanSync should offer as suggestions, mirroring how
+ * Return the locations Spoolman Kiosk should offer as suggestions, mirroring how
  * Spoolman's own Locations page builds its list:
  *
  *   1. Spoolman's user-managed `locations` setting, in the user's order.

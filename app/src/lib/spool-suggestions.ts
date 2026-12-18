@@ -1,5 +1,5 @@
 /**
- * Likely spools for a Bambu spool SpoolmanSync hasn't seen yet (issue #104).
+ * Likely spools for a Bambu spool Spoolman Kiosk hasn't seen yet (issue #104).
  *
  * A Bambu spool's RFID serial is learned on its first print, and from then on
  * the spool is assigned automatically whenever it is loaded. With the opt-in

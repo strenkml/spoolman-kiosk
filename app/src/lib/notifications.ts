@@ -169,7 +169,7 @@ export function buildWebhookRequest(
     return {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        username: 'SpoolmanSync',
+        username: 'Spoolman Kiosk',
         embeds: [
           {
             title: payload.title.slice(0, DISCORD_MAX_TITLE),

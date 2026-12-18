@@ -244,7 +244,7 @@ function SettingsContent() {
         invalid_state: 'Invalid OAuth state - please try again',
         token_exchange_failed: 'Failed to exchange authorization code',
         oauth_failed: 'OAuth authentication failed',
-        ha_unreachable: 'The SpoolmanSync container could not reach Home Assistant. Your browser reaching it is not enough - check Docker networking and firewall rules.',
+        ha_unreachable: 'The Spoolman Kiosk container could not reach Home Assistant. Your browser reaching it is not enough - check Docker networking and firewall rules.',
       };
       toast.error(errorMessages[error] || 'Authentication failed');
       window.history.replaceState({}, '', '/settings');
@@ -471,7 +471,7 @@ function SettingsContent() {
         throw new Error('Failed to re-add printer');
       }
 
-      toast.success('Printer added back to SpoolmanSync');
+      toast.success('Printer added back to Spoolman Kiosk');
       fetchPrinters();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to re-add printer');
@@ -1194,7 +1194,7 @@ function SettingsContent() {
                 {settings?.addonMode
                   ? 'Connected automatically via Home Assistant Supervisor.'
                   : settings?.embeddedMode
-                    ? 'Home Assistant is bundled with SpoolmanSync and auto-configured.'
+                    ? 'Home Assistant is bundled with Spoolman Kiosk and auto-configured.'
                     : 'Connect to your Home Assistant instance to discover Bambu Lab printers.'}
               </CardDescription>
             </CardHeader>
@@ -1207,7 +1207,7 @@ function SettingsContent() {
                       <div>
                         <p className="font-medium text-green-600 dark:text-green-400">Connected via Supervisor</p>
                         <p className="text-sm text-muted-foreground">
-                          SpoolmanSync is running as a Home Assistant add-on with automatic API access.
+                          Spoolman Kiosk is running as a Home Assistant add-on with automatic API access.
                         </p>
                       </div>
                     </div>
@@ -1583,7 +1583,7 @@ function SettingsContent() {
                   {hiddenPrinters.length > 0 && (
                     <div className={printers.length > 0 ? 'pt-2 border-t' : ''}>
                       <p className="text-xs text-muted-foreground mb-2">
-                        Removed from SpoolmanSync (still in Home Assistant):
+                        Removed from Spoolman Kiosk (still in Home Assistant):
                       </p>
                       {hiddenPrinters.map((printer) => (
                         <div
@@ -1921,7 +1921,7 @@ function SettingsContent() {
                     />
                     <LabelWithHint
                       htmlFor="never-auto-clear-tray"
-                      hint="When enabled, SpoolmanSync will not remove a spool from a tray when the printer briefly reports it empty. Useful for LAN-only setups where the AMS occasionally reports false empty states."
+                      hint="When enabled, Spoolman Kiosk will not remove a spool from a tray when the printer briefly reports it empty. Useful for LAN-only setups where the AMS occasionally reports false empty states."
                     >
                       Never auto-clear tray assignments
                     </LabelWithHint>
@@ -2008,7 +2008,7 @@ function SettingsContent() {
                     />
                     <LabelWithHint
                       htmlFor="never-auto-learn-serial"
-                      hint="Bambu Lab only. Stop SpoolmanSync from writing Bambu RFID serials to spools in Spoolman during prints. Useful if you add spool serials yourself with an NFC reader. Existing serials in Spoolman are still used to auto-assign spools when loaded."
+                      hint="Bambu Lab only. Stop Spoolman Kiosk from writing Bambu RFID serials to spools in Spoolman during prints. Useful if you add spool serials yourself with an NFC reader. Existing serials in Spoolman are still used to auto-assign spools when loaded."
                     >
                       Never auto-learn Bambu RFID serials
                     </LabelWithHint>
@@ -2108,7 +2108,7 @@ function SettingsContent() {
                     <div className="ml-7 space-y-2">
                       <LabelWithHint
                         htmlFor="location-granularity"
-                        hint="Choose how precise the location is. With AMS unit, every spool in the same AMS shares one location instead of getting its own tray. External spools and printers without an AMS are unaffected either way. Changing this updates the spools SpoolmanSync has already filed, the next time the dashboard loads."
+                        hint="Choose how precise the location is. With AMS unit, every spool in the same AMS shares one location instead of getting its own tray. External spools and printers without an AMS are unaffected either way. Changing this updates the spools Spoolman Kiosk has already filed, the next time the dashboard loads."
                       >
                         Location detail
                       </LabelWithHint>
@@ -2323,7 +2323,7 @@ function SettingsContent() {
                   <div className="space-y-2">
                     <LabelWithHint
                       htmlFor="notif-webhook-url"
-                      hint="Optional. SpoolmanSync posts directly to this URL with no Home Assistant setup needed. Supports Discord webhooks, ntfy topics, and generic JSON endpoints."
+                      hint="Optional. Spoolman Kiosk posts directly to this URL with no Home Assistant setup needed. Supports Discord webhooks, ntfy topics, and generic JSON endpoints."
                     >
                       External Webhook URL (Discord / ntfy / JSON)
                     </LabelWithHint>
@@ -2862,7 +2862,7 @@ function SettingsContent() {
                   </Button>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Useful when accessing SpoolmanSync through a reverse proxy or custom domain.
+                  Useful when accessing Spoolman Kiosk through a reverse proxy or custom domain.
                   QR codes will link to this URL instead of the browser address bar URL.
                 </p>
               </div>

@@ -40,7 +40,7 @@ export function RecentPrints({ prints, tracker }: { prints: RecentPrint[]; track
           {tracker === null
             ? 'Usage tracking has not started.'
             : tracker.connected
-              ? 'SpoolmanSync is following your printers in Home Assistant and deducting what each print uses.'
+              ? 'Spoolman Kiosk is following your printers in Home Assistant and deducting what each print uses.'
               : `Not connected to Home Assistant (${tracker.detail ?? 'disconnected'}); usage is caught up once it reconnects.`}
         </CardDescription>
       </CardHeader>

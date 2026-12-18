@@ -145,7 +145,7 @@ export function LabelSheetPreview({ pages, config }: LabelSheetPreviewProps) {
   }, []);
 
   const handleAfterPrint = useCallback(() => {
-    document.title = 'SpoolmanSync';
+    document.title = 'Spoolman Kiosk';
   }, []);
 
   useEffect(() => {

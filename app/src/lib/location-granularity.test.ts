@@ -5,7 +5,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
  * spool in an AMS under one location ("X1C - AMS 1") than give each tray its
  * own ("X1C - AMS 1 Tray 3").
  *
- * Switching has to carry the labels SpoolmanSync already wrote, in both
+ * Switching has to carry the labels Spoolman Kiosk already wrote, in both
  * directions, without ever rewriting a location the user typed. The rule that
  * keeps those apart is that only shapes we have actually written count as ours,
  * which is what the "seen granularities" record is for.

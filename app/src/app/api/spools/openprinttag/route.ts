@@ -76,7 +76,7 @@ export async function POST(request: NextRequest) {
     const scan = await client.scanTag({
       uid,
       reader_id: INTERNAL_WEB_READER_ID,
-      name: 'SpoolmanSync',
+      name: 'Spoolman Kiosk',
       format: 'openprinttag',
       payload_b64: payloadB64,
       create,

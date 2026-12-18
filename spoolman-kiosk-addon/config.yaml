@@ -1,9 +1,9 @@
 name: Spoolman Kiosk
 version: "2.3.5"
-slug: spoolmansync-ha-addon
+slug: spoolman-kiosk-addon
 description: Automatic filament tracking for Bambu Lab and Creality printers with Spoolman
 url: https://github.com/strenkml/spoolman-kiosk
-image: ghcr.io/strenkml/spoolmansync-addon
+image: ghcr.io/strenkml/spoolman-kiosk-addon
 arch:
   - aarch64
   - amd64

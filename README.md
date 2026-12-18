@@ -1,21 +1,24 @@
-# SpoolmanSync
+# Spoolman Kiosk
 
-**Automatic Bambu Lab and Creality filament tracking for Spoolman via Home Assistant.**
+**A kiosk-friendly fork of [SpoolmanSync](https://github.com/gibz104/SpoolmanSync): automatic Bambu Lab and Creality filament tracking for Spoolman via Home Assistant, with spool registration from a scan.**
 
-![Build Status](https://github.com/gibz104/SpoolmanSync/actions/workflows/docker-publish.yml/badge.svg)
-[![GitHub stars](https://img.shields.io/github/stars/gibz104/SpoolmanSync?style=social)](https://github.com/gibz104/SpoolmanSync)
+![Build Status](https://github.com/strenkml/spoolman-kiosk/actions/workflows/docker-publish.yml/badge.svg)
+[![GitHub stars](https://img.shields.io/github/stars/strenkml/spoolman-kiosk?style=social)](https://github.com/strenkml/spoolman-kiosk)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE.txt)
-[![Ko-Fi](https://img.shields.io/badge/Ko--fi-Support%20this%20project-ff5f5f?logo=ko-fi)](https://ko-fi.com/gibz104)
 
-SpoolmanSync is a web app for AMS filament management and [Spoolman](https://github.com/Donkie/Spoolman) inventory sync. It tracks which spool is loaded in each printer slot, deducts filament used during every print, monitors AMS/CFS humidity, and warns you before a spool runs out.
+> **This is a fork.** Spoolman Kiosk is based on [SpoolmanSync](https://github.com/gibz104/SpoolmanSync) by [gibz104](https://github.com/gibz104) (MIT) and keeps all of its features. See [Credits](#credits) for what this fork adds.
+
+Spoolman Kiosk is a web app for AMS filament management and [Spoolman](https://github.com/Donkie/Spoolman) inventory sync. It tracks which spool is loaded in each printer slot, deducts filament used during every print, monitors AMS/CFS humidity, and warns you before a spool runs out.
 
 Works with **Bambu Lab** (X1C, P1S, P2S, A1, H2D, H2C, X2D, H3C, P3C with AMS, AMS 2 Pro, AMS HT, AMS Lite, AMS 3H, AMS 3P) and **Creality** (K1, K2, K2 Plus, Hi, Ender 3 V3 with CFS or external spool). Supports filament from **any brand**. No YAML editing required.
 
 [Install](#installation) · [Features](#features) · [Compare Tools](#how-spoolmansync-compares) · [Screenshots](#screenshots) · [FAQ](#faq)
 
-![SpoolmanSync dashboard showing Bambu Lab AMS with live drying controls and Creality CFS side by side, assigning a third-party spool to a Bambu tray](docs/images/hero-demo.gif)
+![Spoolman Kiosk dashboard showing Bambu Lab AMS with live drying controls and Creality CFS side by side, assigning a third-party spool to a Bambu tray](docs/images/hero-demo.gif)
 
 ## Features
+
+- **Register spools from the kiosk**: scan an NFC tag Spoolman does not know yet and a New spool form opens. Copy an existing spool (archived ones included) or import a filament from SpoolmanDB, adjust weights, price, location, lot and comment, and the tag is linked to the new spool before the AMS slot picker opens. Needs Spoolman 0.27+.
 
 ### Printers and Spools
 - **Unified dashboard**: View Bambu Lab AMS units, Creality CFS units, external spools, and virtual dry boxes on one screen.
@@ -51,9 +54,9 @@ Print custom QR label sheets, write NFC sticker tags, and tag AMS trays or stora
 
 ![QR code label printing, NFC writing, and slot tags](docs/images/qr-nfc-labels.png)
 
-## How SpoolmanSync Compares
+## How Spoolman Kiosk Compares
 
-| Feature | SpoolmanSync | OpenSpoolMan | SpoolEase | CFSync | Manual HA YAML |
+| Feature | Spoolman Kiosk | OpenSpoolMan | SpoolEase | CFSync | Manual HA YAML |
 |---|---|---|---|---|---|
 | **Printers** | Bambu Lab + Creality | Bambu Lab | Bambu Lab | Creality CFS | Depends on scripts |
 | **Database** | Spoolman | Spoolman | Built-in | Spoolman | Spoolman |
@@ -66,7 +69,7 @@ Print custom QR label sheets, write NFC sticker tags, and tag AMS trays or stora
 | **Runout, moisture & drying** | Yes (alerts + AMS 2 Pro/HT/3H drying) | No | Pre-print check (custom slicer) | No | Manual automation |
 | **QR, NFC, OpenPrintTag & Kiosk** | Yes (Spoolman 0.27+ tags, relay, OpenPrintTag, slot tags) | QR / NFC | NFC + console | RFID writer (CFTag) | DIY |
 
-> Pick **SpoolEase** if you want dedicated scale/console hardware with a custom slicer, or **OpenSpoolMan** / **CFSync** for a single-brand Docker tool without Home Assistant. Pick **SpoolmanSync** if you want one zero-YAML web app for Bambu Lab and Creality backed by Spoolman and Home Assistant.
+> Pick **SpoolEase** if you want dedicated scale/console hardware with a custom slicer, or **OpenSpoolMan** / **CFSync** for a single-brand Docker tool without Home Assistant. Pick **Spoolman Kiosk** if you want one zero-YAML web app for Bambu Lab and Creality backed by Spoolman and Home Assistant.
 
 ## Installation
 
@@ -79,7 +82,7 @@ Choose the option that fits your setup:
 1. Open **Settings -> Apps -> Install app -> ⋮ -> Repositories** (before HA 2026.2: **Settings -> Add-ons -> Add-on Store -> ⋮ -> Repositories**).
 2. Add `https://github.com/strenkml/spoolman-kiosk`.
 3. Install **Spoolman Kiosk**, start it, and enable **Show in sidebar**.
-4. Open SpoolmanSync from the sidebar and enter your Spoolman URL in **Settings**.
+4. Open Spoolman Kiosk from the sidebar and enter your Spoolman URL in **Settings**.
 
 Requires [Spoolman](https://github.com/Donkie/Spoolman) plus [ha-bambulab](https://github.com/greghesp/ha-bambulab) (for Bambu Lab) or [ha_creality_ws](https://github.com/3dg1luk43/ha_creality_ws) (for Creality), both available in the Home Assistant Marketplace (formerly [HACS](https://hacs.xyz/)).
 
@@ -88,7 +91,7 @@ Requires [Spoolman](https://github.com/Donkie/Spoolman) plus [ha-bambulab](https
 Includes a pre-configured Home Assistant container with `ha-bambulab` and `ha_creality_ws` pre-installed.
 
 ```bash
-curl -O https://raw.githubusercontent.com/gibz104/SpoolmanSync/main/docker-compose.prebuilt.yml
+curl -O https://raw.githubusercontent.com/strenkml/spoolman-kiosk/master/docker-compose.prebuilt.yml
 docker compose -f docker-compose.prebuilt.yml --profile embedded up -d
 ```
 
@@ -99,7 +102,7 @@ Open `http://localhost:3000`, then go to **Settings -> Add Printer** to add your
 Connects to your existing Home Assistant instance (with `ha-bambulab` or `ha_creality_ws` installed).
 
 ```bash
-curl -O https://raw.githubusercontent.com/gibz104/SpoolmanSync/main/docker-compose.prebuilt.yml
+curl -O https://raw.githubusercontent.com/strenkml/spoolman-kiosk/master/docker-compose.prebuilt.yml
 docker compose -f docker-compose.prebuilt.yml --profile external up -d
 ```
 
@@ -113,18 +116,18 @@ Open `http://localhost:3000` and connect your Home Assistant in **Settings**. Pr
 4. **Configure tray automations**: Open **Automations** and click **Configure Automations** (one click in add-on/embedded mode; copy YAML once and restart HA in external mode). These handle Bambu RFID auto-matching and clearing empty trays. Usage tracking works without them. You can optionally enable **Reference webhook token from secrets.yaml** on the Automations page to store the webhook token as `!secret spoolmansync_token` in Home Assistant's `secrets.yaml`, and rotate the token at any time with **Regenerate token** in Settings.
 
 > [!NOTE]
-> **Upgrading from 1.x?** Re-run **Configure Automations** (or replace your external YAML) to remove legacy usage helpers. Legacy usage webhooks are ignored so nothing is deducted twice. Run only one SpoolmanSync instance per Home Assistant + Spoolman pair, since every connected instance deducts print usage.
+> **Upgrading from 1.x?** Re-run **Configure Automations** (or replace your external YAML) to remove legacy usage helpers. Legacy usage webhooks are ignored so nothing is deducted twice. Run only one Spoolman Kiosk instance per Home Assistant + Spoolman pair, since every connected instance deducts print usage.
 
 ## How It Works
 
 ```text
-Printer -> Home Assistant (ha-bambulab / ha_creality_ws) -> SpoolmanSync -> Spoolman
+Printer -> Home Assistant (ha-bambulab / ha_creality_ws) -> Spoolman Kiosk -> Spoolman
 ```
 
-SpoolmanSync stores tray assignments in Spoolman's `extra.active_tray` field using each tray's stable Home Assistant `unique_id`.
+Spoolman Kiosk stores tray assignments in Spoolman's `extra.active_tray` field using each tray's stable Home Assistant `unique_id`.
 
 ### Filament Usage Tracking
-SpoolmanSync reads printer entities directly over the Home Assistant WebSocket API. No HA helpers or templates are needed.
+Spoolman Kiosk reads printer entities directly over the Home Assistant WebSocket API. No HA helpers or templates are needed.
 
 - **Bambu Lab**: Multiplies ha-bambulab's *Print weight* sensor by progress from when extrusion starts (heating, leveling, and calibration are excluded). Finished prints settle to the slicer's per-tray grams, including purge and prime tower.
 - **Creality**: Converts the printer's extruded length using the filament's density and diameter from Spoolman.
@@ -135,14 +138,14 @@ SpoolmanSync reads printer entities directly over the Home Assistant WebSocket A
 ### Spool Matching and Printer Write-Back
 - **Manual assignment (all brands)**: Click any tray and pick a spool.
 - **RFID auto-match (Bambu Lab)**: Saves each Bambu spool's serial (`tray_uuid`) on its first print, or immediately when **Suggest spools for new Bambu spools** is enabled in Settings. Automatic print-time learning never steals a serial from another spool or overwrites a different serial already stored on the spool (logging a warning on conflict). If you manage tags yourself with an NFC reader, enable **Never auto-learn Bambu RFID serials** in Settings to turn off print-time learning while keeping auto-assignment for existing tags. Creality CFS reports material-type codes rather than unique spool serials, so Creality spools match by tray assignment.
-- **QR, NFC, OpenPrintTag, and hardware readers (all brands)**: Scan printed QR labels (including Spoolman v2 links), tap NFC stickers, scan a spool followed by a tray/slot tag, or pair an ESPHome/PN532 reader through Spoolman 0.27+'s tag scan relay (works on iOS, desktop, and Kiosk mode). Supports Spoolman 0.27+ spool and filament tags, plus OpenPrintTag decoding and one-tap spool creation on Spoolman 0.27.1+. Spoolman and Labelyard spool links (`/spool/show/<id>`) redirect directly to `/scan/spool/<id>` (preserving the Home Assistant ingress path) when pointed at SpoolmanSync's address.
+- **QR, NFC, OpenPrintTag, and hardware readers (all brands)**: Scan printed QR labels (including Spoolman v2 links), tap NFC stickers, scan a spool followed by a tray/slot tag, or pair an ESPHome/PN532 reader through Spoolman 0.27+'s tag scan relay (works on iOS, desktop, and Kiosk mode). Supports Spoolman 0.27+ spool and filament tags, plus OpenPrintTag decoding and one-tap spool creation on Spoolman 0.27.1+. Spoolman and Labelyard spool links (`/spool/show/<id>`) redirect directly to `/scan/spool/<id>` (preserving the Home Assistant ingress path) when pointed at Spoolman Kiosk's address.
 - **Bambu AMS write-back (opt-in)**: Enable **Sync assigned spools to Bambu Lab printer** in Settings to push material, color, and nozzle temperatures to non-RFID Bambu slots via `bambu_lab.set_filament` (or use **Sync to printer** inside a tray dialog). Pick exact built-in or custom slicer profiles via the searchable **Bambu profile** picker (`bambu_lab.get_filament_data`) and save them to Spoolman's `bambu_profile_id` extra field for future assignments. Official Bambu RFID slots are never overwritten.
 - **Creality CFS write-back (opt-in, experimental)**: Enable **Sync assigned spools to Creality CFS (experimental)** in Settings to push spool material, color, vendor, and temperatures via `ha_creality_ws.set_cfs_material` (requires `ha_creality_ws` 0.9.9+; or use **Sync to printer** inside a CFS slot dialog).
 
 ### Alerts, Moisture Tracking, and AMS Drying
 Configure delivery once under **Settings -> Notification Channels**:
 - **Home Assistant**: Persistent sidebar notifications and any auto-discovered HA `notify.*` service (mobile app, Pushover, etc.).
-- **Direct webhooks**: Paste a Discord webhook URL, ntfy topic URL, or generic JSON endpoint directly in SpoolmanSync Settings. SpoolmanSync posts to it directly with no Home Assistant setup needed.
+- **Direct webhooks**: Paste a Discord webhook URL, ntfy topic URL, or generic JSON endpoint directly in Spoolman Kiosk Settings. Spoolman Kiosk posts to it directly with no Home Assistant setup needed.
 
 Supported alert types and drying controls:
 - **Pre-Print Runout Guard**: Compares starting print weight (Bambu slicer + margin, or Creality minimum weight) against remaining spool weight. Ignores trays covered by a matching backup spool on the same printer. Warn only.
@@ -156,13 +159,13 @@ Supported alert types and drying controls:
 - **Nothing deducted after a print**: Open **Reports -> Recent Prints** to check the Home Assistant connection status and any warning notes on the print.
 - **Tray changes not detected**: Tray changes use the generated webhook automations. In external mode, restart Home Assistant after adding `rest_command` (reloading automations is not enough), then click **Mark as Configured**. Use your host IP instead of `localhost` if HA runs on another machine. If you rotated the webhook token with **Regenerate token** in Settings, re-run **Reconfigure Automations** (or update `secrets.yaml` / `configuration.yaml` and restart HA in external mode).
 - **Cannot connect to Spoolman on a custom domain (HTTP 400)**: Spoolman 0.26+ blocks unknown hostnames by default. Add your Spoolman domain to `SPOOLMAN_ALLOWED_HOSTS` in Spoolman and reconnect.
-- **QR scanner or Web NFC not working**: Browsers require HTTPS for camera and Web NFC on non-`localhost` hosts. Web NFC is Android-only (Chrome, Edge, Opera, Samsung Internet) and does not run inside the HA sidebar iframe; open SpoolmanSync directly over HTTPS (and set **Settings -> QR Code / NFC URL**). On iOS or desktop, use the NFC link copy fallback or pair a hardware reader through Spoolman 0.27+'s tag scan relay.
+- **QR scanner or Web NFC not working**: Browsers require HTTPS for camera and Web NFC on non-`localhost` hosts. Web NFC is Android-only (Chrome, Edge, Opera, Samsung Internet) and does not run inside the HA sidebar iframe; open Spoolman Kiosk directly over HTTPS (and set **Settings -> QR Code / NFC URL**). On iOS or desktop, use the NFC link copy fallback or pair a hardware reader through Spoolman 0.27+'s tag scan relay.
 - **Creality weight looks wrong**: Usage is converted from extruded length using the filament's density and diameter in Spoolman. Verify those values in Spoolman.
-- **Print shows a warning in Recent Prints**: SpoolmanSync flags unaccounted prints instead of guessing (for example: unassigned tray, skipped objects, unconfirmed Spoolman write, power-loss resume, or HA never reporting a new weight). On `ha-bambulab` 2.2.26 or earlier, a missing print file can reuse an earlier print's weight ([ha-bambulab#2155](https://github.com/greghesp/ha-bambulab/issues/2155), fixed in 2.3.0).
+- **Print shows a warning in Recent Prints**: Spoolman Kiosk flags unaccounted prints instead of guessing (for example: unassigned tray, skipped objects, unconfirmed Spoolman write, power-loss resume, or HA never reporting a new weight). On `ha-bambulab` 2.2.26 or earlier, a missing print file can reuse an earlier print's weight ([ha-bambulab#2155](https://github.com/greghesp/ha-bambulab/issues/2155), fixed in 2.3.0).
 
 ## FAQ
 
-**Does SpoolmanSync require Home Assistant?**
+**Does Spoolman Kiosk require Home Assistant?**
 Yes. It reads printer data from `ha-bambulab` or `ha_creality_ws`. If you do not run Home Assistant, use Embedded Docker mode (which bundles a pre-configured HA instance).
 
 **Does it work with non-Bambu filament?**
@@ -174,18 +177,25 @@ Finished Bambu Lab prints settle to the exact slicer per-tray weight (including 
 **Do I need to edit YAML?**
 No for add-on and embedded modes. External mode requires pasting generated YAML once for tray-change automations. Usage tracking needs no YAML in any mode.
 
-**Why is SpoolmanSync not in the Home Assistant Marketplace (formerly HACS)?**
-The Home Assistant Marketplace only installs in-process integrations, dashboard cards, themes, and templates. SpoolmanSync runs in its own container as a Home Assistant app (add-on), so it is installed from its add-on repository under **Settings -> Apps**.
+**Why is Spoolman Kiosk not in the Home Assistant Marketplace (formerly HACS)?**
+The Home Assistant Marketplace only installs in-process integrations, dashboard cards, themes, and templates. Spoolman Kiosk runs in its own container as a Home Assistant app (add-on), so it is installed from its add-on repository under **Settings -> Apps**.
 
-**Can I run more than one SpoolmanSync instance?**
+**Can I run more than one Spoolman Kiosk instance?**
 Run one instance per Home Assistant + Spoolman pair. Every connected instance deducts print usage.
 
 ## Links
 
 - [Changelog](CHANGELOG.md)
-- [GitHub Issues](https://github.com/gibz104/SpoolmanSync/issues)
-- [Home Assistant Community Thread](https://community.home-assistant.io/t/spoolmansync-automatic-filament-tracking-for-bambu-lab-printers-beginner-friendly/977383)
-- [Docker Hub](https://hub.docker.com/r/gibz104/spoolmansync)
+- [GitHub Issues](https://github.com/strenkml/spoolman-kiosk/issues)
+- [Upstream SpoolmanSync: Home Assistant Community Thread](https://community.home-assistant.io/t/spoolmansync-automatic-filament-tracking-for-bambu-lab-printers-beginner-friendly/977383)
+
+## Credits
+
+Spoolman Kiosk is a fork of [SpoolmanSync](https://github.com/gibz104/SpoolmanSync) by [gibz104](https://github.com/gibz104). The Home Assistant integration, usage tracking, AMS/CFS handling and most of the app are theirs. If you find this useful, consider supporting the original project on [Ko-fi](https://ko-fi.com/gibz104).
+
+This fork adds spool registration from the kiosk and publishes its own Home Assistant add-on and images. It is not affiliated with or endorsed by the upstream project. Bugs in this fork belong in [this repository's issues](https://github.com/strenkml/spoolman-kiosk/issues), not upstream's. Do not run it alongside upstream SpoolmanSync against the same Home Assistant and Spoolman, because both would deduct print usage.
+
+Printer integrations come from [ha-bambulab](https://github.com/greghesp/ha-bambulab) and [ha_creality_ws](https://github.com/3dg1luk43/ha_creality_ws); filament inventory is [Spoolman](https://github.com/Donkie/Spoolman).
 
 ## License
 

@@ -237,7 +237,7 @@ describe('GET /api/spools/tag-readers', () => {
   it('filters out synthetic spoolmansync-web reader while keeping hardware readers', async () => {
     relayMocks.findFirstSpoolman.mockResolvedValue({ url: 'http://spoolman.test' });
     stubSpoolmanVersion('0.27.1', [
-      { reader_id: INTERNAL_WEB_READER_ID, name: 'SpoolmanSync', last_seen: '2026-12-04T00:00:00Z' },
+      { reader_id: INTERNAL_WEB_READER_ID, name: 'Spoolman Kiosk', last_seen: '2026-12-04T00:00:00Z' },
       { reader_id: 'esphome-desk', name: 'Desk Reader', last_seen: '2026-12-04T00:00:01Z' },
     ]);
 

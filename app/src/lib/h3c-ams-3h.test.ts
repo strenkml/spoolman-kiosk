@@ -43,7 +43,7 @@ import type { HAPrinter } from './api/homeassistant';
  *   - watchFor gives AMS 3H trays no slicer name, since ha-bambulab names none
  *     in print_weight's attributes, and keeps the AMS and AMS HT names
  *   - location labels written while the AMS 3H was listed as "AMS 1" are
- *     recognized as SpoolmanSync's own
+ *     recognized as Spoolman Kiosk's own
  */
 
 type Registry = { entities: Record<string, unknown>[]; devices: Record<string, unknown>[] };

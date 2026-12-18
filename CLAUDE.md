@@ -1,10 +1,15 @@
 # spoolman-kiosk
 
-Hard fork of [SpoolmanSync](https://github.com/gibz104/SpoolmanSync) (MIT, based on v2.3.4). It
-keeps SpoolmanSync's Home Assistant AMS assignment and adds kiosk features. The target setup is a
-Surface running Linux next to the printers, with a keyboard and a USB NFC reader that types tag
-UIDs like a keyboard. The fork does not track upstream; the `upstream` remote only exists to
-cherry-pick fixes.
+Spoolman Kiosk is a hard fork of [SpoolmanSync](https://github.com/gibz104/SpoolmanSync) (MIT, based
+on v2.3.4). It keeps SpoolmanSync's Home Assistant AMS assignment and adds kiosk features. The target
+setup is a Surface running Linux next to the printers, with a keyboard and a USB NFC reader that types
+tag UIDs like a keyboard. The fork does not track upstream; the `upstream` remote only exists to
+cherry-pick fixes. Keep the README credit to upstream.
+
+Branding: user-facing text says "Spoolman Kiosk". Internal identifiers keep the upstream name on
+purpose, so existing data and Home Assistant setups keep working: `spoolmansync.db`, `spoolmansync_*`
+webhook/secret/automation IDs, the `X-SpoolmanSync-Token` header, and everything `ha-config-generator.ts`
+emits. Do not rename those.
 
 ## Layout
 
@@ -16,7 +21,7 @@ All code is in `app/`, a Next.js 16 + React 19 + TypeScript app with Prisma 7 (S
 - `app/src/lib/api/spoolman.ts`: `SpoolmanClient`, the only code that talks to Spoolman.
 - `app/src/lib/scan-codes.ts`, `scan-resolve.ts`: what a scanned code means (`normalizeTagUid` is the UID format Spoolman stores).
 - `app/src/app/api/`: route handlers. Read Spoolman's URL from `prisma.spoolmanConnection`.
-- `homeassistant/`, `spoolmansync-ha-addon/`, `unraid/`, `docs/`: inherited from upstream.
+- `homeassistant/`, `spoolman-kiosk-addon/`, `unraid/`, `docs/`: inherited from upstream.
 
 ## Commands (run in `app/`)
 

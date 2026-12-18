@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# SpoolmanSync Add-on Startup Script
+# Spoolman Kiosk Add-on Startup Script
 
 set -e
 
-echo "=== SpoolmanSync Add-on Starting ==="
+echo "=== Spoolman Kiosk Add-on Starting ==="
 
 # Read add-on options
 CONFIG_PATH=/data/options.json

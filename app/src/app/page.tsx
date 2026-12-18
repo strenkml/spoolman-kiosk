@@ -689,7 +689,7 @@ export default function Dashboard() {
         <main className="w-full max-w-7xl mx-auto py-6 px-3 sm:px-4 md:px-6">
           <Card>
             <CardHeader>
-              <CardTitle>Welcome to SpoolmanSync</CardTitle>
+              <CardTitle>Welcome to Spoolman Kiosk</CardTitle>
               <CardDescription>
                 Connect your Home Assistant and Spoolman to get started.
               </CardDescription>
@@ -755,7 +755,7 @@ export default function Dashboard() {
             <CardHeader>
               <CardTitle>No Printers Found</CardTitle>
               <CardDescription>
-                Make sure your Bambu Lab printer is connected to Home Assistant via the ha-bambulab integration and added in SpoolmanSync Settings.
+                Make sure your Bambu Lab printer is connected to Home Assistant via the ha-bambulab integration and added in Spoolman Kiosk Settings.
               </CardDescription>
             </CardHeader>
           </Card>

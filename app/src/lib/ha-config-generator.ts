@@ -96,7 +96,7 @@ export function generateHAConfig(
         !printer.print_progress_entity ? 'print_progress' : null,
       ].filter((v): v is string => v !== null);
       if (missing.length > 0) {
-        console.warn(`[SpoolmanSync] Missing entities for ${printer.prefix}: ${missing.join(', ')}. Please report at https://github.com/gibz104/SpoolmanSync/issues`);
+        console.warn(`[SpoolmanSync] Missing entities for ${printer.prefix}: ${missing.join(', ')}. Please report at https://github.com/strenkml/spoolman-kiosk/issues`);
         missingEntityReports.push({
           prefix: printer.prefix,
           name: printer.name,

@@ -5,7 +5,7 @@ import { SpoolmanClient } from './api/spoolman';
 /**
  * Values from a request that end up in a Home Assistant or Spoolman URL path
  * (CodeQL js/request-forgery). Printer setup used to pass the browser's
- * flowId straight into a POST that carries SpoolmanSync's Home Assistant
+ * flowId straight into a POST that carries Spoolman Kiosk's Home Assistant
  * token, so "../../../services/lock/unlock" called any service.
  */
 

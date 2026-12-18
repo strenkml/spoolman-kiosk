@@ -40,12 +40,12 @@ export async function GET(request?: NextRequest) {
       return NextResponse.json({ error: message }, { status: 502 });
     }
 
-    // Filter out printers removed from SpoolmanSync, by config entry id (#86)
+    // Filter out printers removed from Spoolman Kiosk, by config entry id (#86)
     const hiddenPrintersList = await getHiddenPrinters();
     const printers = filterHiddenPrinters(allPrinters, hiddenPrintersList);
     if (allPrinters.length > 0 && printers.length === 0) {
       console.warn(
-        `[Printers] All ${allPrinters.length} discovered printer(s) are hidden in SpoolmanSync settings (hidden entry_ids: ${hiddenPrintersList.map(h => h.entryId).join(', ') || 'none'}).`
+        `[Printers] All ${allPrinters.length} discovered printer(s) are hidden in Spoolman Kiosk settings (hidden entry_ids: ${hiddenPrintersList.map(h => h.entryId).join(', ') || 'none'}).`
       );
     }
 

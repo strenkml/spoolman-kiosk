@@ -319,7 +319,7 @@ describe('Bambu', () => {
     expect(spoolman.used(2)).toBe(20);
   });
 
-  it('picks up where it left off after SpoolmanSync restarts mid-print', async () => {
+  it('picks up where it left off after Spoolman Kiosk restarts mid-print', async () => {
     await bambuPrint(ha, flush, {
       name: 'benchy', plate: 100, tray: 1, during: pct => {
         if (pct === 50) tracker.stop();
@@ -334,7 +334,7 @@ describe('Bambu', () => {
     expect(await sessions()).toHaveLength(1);
   });
 
-  it('bills a print SpoolmanSync went down for just after it started running, and which ended meanwhile', async () => {
+  it('bills a print Spoolman Kiosk went down for just after it started running, and which ended meanwhile', async () => {
     ha.set(X1.status, 'prepare');
     ha.set(X1.name, 'quick');
     ha.set(X1.file, 'quick.gcode.3mf');
@@ -429,7 +429,7 @@ describe('Bambu', () => {
     expect(spoolman.used(1)).toBe(15 + 30);
   });
 
-  it('records a print that ran from start to finish while SpoolmanSync was stopped', async () => {
+  it('records a print that ran from start to finish while Spoolman Kiosk was stopped', async () => {
     await bambuPrint(ha, flush, { name: 'seen', plate: 20, tray: 1 });
     tracker.stop();
     await bambuPrint(ha, async () => {}, { name: 'unseen', plate: 30, tray: 2 });
@@ -438,7 +438,7 @@ describe('Bambu', () => {
     expect(spoolman.used(2)).toBe(0);
     const missed = (await sessions()).find(s => s.outcome === 'missed');
     expect(missed).toMatchObject({ name: 'unseen', settled: true });
-    expect(missed!.attention).toContain('finished while SpoolmanSync was not following the printer');
+    expect(missed!.attention).toContain('finished while Spoolman Kiosk was not following the printer');
     // Checked once per connection: later passes add nothing.
     await tracker.heartbeat();
     expect((await sessions()).filter(s => s.outcome === 'missed')).toHaveLength(1);
@@ -464,7 +464,7 @@ describe('Bambu', () => {
   it('closes a print it did not see end, and bills the one that followed', async () => {
     await bambuPrint(ha, flush, { name: 'first', plate: 100, tray: 1, during: pct => pct === 50 });
     tracker.stop();
-    // While SpoolmanSync is down the print finishes and another starts.
+    // While Spoolman Kiosk is down the print finishes and another starts.
     for (let pct = 51; pct <= 100; pct++) ha.set(X1.progress, pct);
     ha.set(X1.status, 'finish');
     ha.tick(60_000);
@@ -793,7 +793,7 @@ describe('Bambu', () => {
     expect(await attention()).toBe('');
   });
 
-  it('closes a print whose printer was removed from SpoolmanSync, after a day', async () => {
+  it('closes a print whose printer was removed from Spoolman Kiosk, after a day', async () => {
     await bambuPrint(ha, flush, { name: 'benchy', plate: 100, tray: 1, during: pct => pct === 30 });
     printers = [];
     await tracker.rediscover();
@@ -1065,7 +1065,7 @@ describe('Bambu warming up', () => {
     expect(spoolman.used(1)).toBe(37.5);
   });
 
-  it('remembers where printing began when SpoolmanSync restarts seconds later', async () => {
+  it('remembers where printing began when Spoolman Kiosk restarts seconds later', async () => {
     ha.set(X1.status, 'prepare');
     ha.set(X1.name, 'swatch');
     ha.set(X1.file, 'swatch.gcode.3mf');
@@ -1515,7 +1515,7 @@ describe('Creality edge cases', () => {
     expect(spoolman.used(21)).toBeCloseTo(grams(1_500 + 2_200), 3);
   });
 
-  it('records a job that completed while SpoolmanSync was stopped', async () => {
+  it('records a job that completed while Spoolman Kiosk was stopped', async () => {
     await crealityPrint(ha, flush, { file: 'seen.gcode', slot: 1, steps: 4, cmPerStep: 50, startMm: 20_000 });
     tracker.stop();
     await crealityPrint(ha, async () => {}, { file: 'unseen.gcode', slot: 2, steps: 4, cmPerStep: 50, startMm: 2_000 });
@@ -1541,7 +1541,7 @@ describe('Creality edge cases', () => {
     expect(await sessions()).toHaveLength(1);
   });
 
-  it('bills a printer with no CFS through the slot SpoolmanSync gives it', async () => {
+  it('bills a printer with no CFS through the slot Spoolman Kiosk gives it', async () => {
     printers = [{ ...crealityPrinter(), ams_units: [], external_spools: [{ entity_id: 'k2_virtual_external_spool', unique_id: 'k2_virtual_external_spool', tray_number: 0, is_external: true }] }];
     spoolman.add(29, 'k2_virtual_external_spool');
     await tracker.rediscover();

@@ -15,6 +15,6 @@ homeassistant/
 .*
 *.md
 app/*.md
-spoolmansync-ha-addon/*.md
-spoolmansync-ha-addon/icon.png
-spoolmansync-ha-addon/logo.png
+spoolman-kiosk-addon/*.md
+spoolman-kiosk-addon/icon.png
+spoolman-kiosk-addon/logo.png

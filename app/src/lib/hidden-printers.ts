@@ -1,7 +1,7 @@
 /**
- * Printers the user removed from SpoolmanSync ("hidden" printers).
+ * Printers the user removed from Spoolman Kiosk ("hidden" printers).
  *
- * Removing a printer here only hides it from SpoolmanSync — it stays in Home
+ * Removing a printer here only hides it from Spoolman Kiosk — it stays in Home
  * Assistant — so every load has to decide which discovered printers belong to a
  * removed config entry.
  *

@@ -19,10 +19,10 @@ function parseHostHeader(hostHeader: string): string | null {
 /**
  * Whether to refuse an API request a browser made on behalf of another site.
  *
- * SpoolmanSync has no login, so without this any web page a user visits could
+ * Spoolman Kiosk has no login, so without this any web page a user visits could
  * use their browser to change its settings, assign spools, or reach Home
  * Assistant through it. Browsers label requests with Sec-Fetch-Site on
- * potentially trustworthy origins; SpoolmanSync's own pages send 'same-origin'
+ * potentially trustworthy origins; Spoolman Kiosk's own pages send 'same-origin'
  * (behind Home Assistant's ingress too, as the page and its API share Home
  * Assistant's origin), and a typed address sends 'none'. On plain-HTTP LAN
  * origins where browsers omit Sec-Fetch-Site, browsers still send an Origin

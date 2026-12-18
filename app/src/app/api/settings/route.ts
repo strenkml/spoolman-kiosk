@@ -680,10 +680,10 @@ export async function PATCH(request: NextRequest) {
       // To change the password, users need to:
       // 1. Login to HA with the current credentials
       // 2. Go to Profile settings and change the password
-      // Note: The access token used by SpoolmanSync will continue to work
+      // Note: The access token used by Spoolman Kiosk will continue to work
       // even if the password is changed, since we use token-based auth.
       return NextResponse.json({
-        error: 'Password regeneration is not supported. To change the password, please login to Home Assistant directly and update it in your Profile settings. This will not affect SpoolmanSync functionality.',
+        error: 'Password regeneration is not supported. To change the password, please login to Home Assistant directly and update it in your Profile settings. This will not affect Spoolman Kiosk functionality.',
       }, { status: 400 });
     }
 

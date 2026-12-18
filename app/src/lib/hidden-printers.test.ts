@@ -6,7 +6,7 @@ import {
 } from './hidden-printers';
 
 /**
- * Removing a printer from SpoolmanSync must hide that printer and nothing else.
+ * Removing a printer from Spoolman Kiosk must hide that printer and nothing else.
  * These pin the cases from issue #86, where matching the config entry title as a
  * substring hid unrelated printers (and, for Creality, hid nothing at all).
  */

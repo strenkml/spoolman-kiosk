@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to SpoolmanSync will be documented in this file.
+All notable changes to Spoolman Kiosk will be documented in this file. Spoolman Kiosk is a fork of [SpoolmanSync](https://github.com/gibz104/SpoolmanSync); entries before 2.3.5 are upstream's.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -11,7 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Kiosk mode: scanning an unregistered NFC tag opens a New spool form. Copy an existing spool (archived ones included) or import a SpoolmanDB filament, adjust weights, price, location, lot and comment, and the tag is linked to the new spool before opening the AMS slot picker.
 
 ### Changed
-- Forked as Spoolman Kiosk: Home Assistant add-on repository and images now come from `strenkml/spoolman-kiosk` (`ghcr.io/strenkml/spoolmansync-addon`). Images are no longer pushed to Docker Hub.
+- Forked and renamed to Spoolman Kiosk. The add-on repository is `strenkml/spoolman-kiosk`, the add-on folder and slug are `spoolman-kiosk-addon`, and images are `ghcr.io/strenkml/spoolman-kiosk`, `-homeassistant` and `-addon`. Images are no longer pushed to Docker Hub.
+- User-facing text says Spoolman Kiosk. Internal identifiers are unchanged so existing data and Home Assistant setups keep working: the `spoolmansync.db` database file, `spoolmansync_*` webhook, secret and automation IDs, and the `X-SpoolmanSync-Token` header.
 
 ## [2.3.4] - 2026-12-13
 

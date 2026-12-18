@@ -51,8 +51,8 @@ export async function POST(request: NextRequest) {
     if (body.action === 'test') {
       const results = await dispatchNotification({
         id: 'spoolmansync_test_notification',
-        title: 'SpoolmanSync Test Notification',
-        message: 'Test notification from SpoolmanSync. Low stock, runout, and humidity alerts will be sent here.',
+        title: 'Spoolman Kiosk Test Notification',
+        message: 'Test notification from Spoolman Kiosk. Low stock, runout, and humidity alerts will be sent here.',
         severity: 'info',
         category: 'test',
       });

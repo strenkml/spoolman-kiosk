@@ -70,13 +70,13 @@ function sortSpools(spools: Spool[], sortBy: SortBy): Spool[] {
 /** Why Web NFC cannot write tags on this page, and what to do instead: one entry per NfcBlocker. */
 const BLOCKED_NOTICES: Record<NfcBlocker, { title: string; body: ReactNode; openDirectly: boolean }> = {
   'companion-app': {
-    title: 'Open SpoolmanSync in a browser to write NFC tags',
-    body: <>The Home Assistant app can&apos;t write NFC tags for a web page. Open SpoolmanSync in Chrome on Android instead.</>,
+    title: 'Open Spoolman Kiosk in a browser to write NFC tags',
+    body: <>The Home Assistant app can&apos;t write NFC tags for a web page. Open Spoolman Kiosk in Chrome on Android instead.</>,
     openDirectly: true,
   },
   insecure: {
     title: 'Writing NFC tags needs an https:// address',
-    body: <>Browsers only allow Web NFC on https:// pages, and only Chrome, Edge, Opera and Samsung Internet on Android support it. Open SpoolmanSync through an https:// address, such as a reverse proxy.</>,
+    body: <>Browsers only allow Web NFC on https:// pages, and only Chrome, Edge, Opera and Samsung Internet on Android support it. Open Spoolman Kiosk through an https:// address, such as a reverse proxy.</>,
     openDirectly: false,
   },
   unsupported: {
@@ -85,8 +85,8 @@ const BLOCKED_NOTICES: Record<NfcBlocker, { title: string; body: ReactNode; open
     openDirectly: false,
   },
   embedded: {
-    title: 'Open SpoolmanSync directly to write NFC tags',
-    body: <>Chrome doesn&apos;t allow Web NFC inside the Home Assistant sidebar. Open SpoolmanSync on its own page in Chrome on Android to write tags.</>,
+    title: 'Open Spoolman Kiosk directly to write NFC tags',
+    body: <>Chrome doesn&apos;t allow Web NFC inside the Home Assistant sidebar. Open Spoolman Kiosk on its own page in Chrome on Android to write tags.</>,
     openDirectly: true,
   },
 };
@@ -104,7 +104,7 @@ function NfcBlockedNotice({ blocker, directUrl, linkTemplate }: { blocker: NfcBl
             <Button asChild variant="outline" size="sm">
               <a href={directUrl} target="_blank" rel="noopener noreferrer">
                 <ExternalLink className="h-4 w-4 mr-2" />
-                Open SpoolmanSync directly
+                Open Spoolman Kiosk directly
               </a>
             </Button>
             {!isSecureUrl(directUrl) && (
@@ -446,7 +446,7 @@ export function NFCWriter({ spools, directAccessPort, qrBaseUrl }: NFCWriterProp
           <p>• Use NTAG213, NTAG215, or NTAG216 NFC sticker tags</p>
           <p>• These should not interfere with Bambu Lab AMS RFID tags (different protocol), but test first</p>
           <p>• Place the NFC sticker on the outside of the spool where it won't rub against the AMS</p>
-          <p>• Scanning the tag will open SpoolmanSync's tray assignment page</p>
+          <p>• Scanning the tag will open Spoolman Kiosk's tray assignment page</p>
         </AlertDescription>
       </Alert>
     </div>

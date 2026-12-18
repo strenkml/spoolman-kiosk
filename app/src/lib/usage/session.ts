@@ -544,7 +544,7 @@ function advanceCreality(watch: PrinterWatch, map: EntityMap, cur: SessionState 
 
 /**
  * A print that ran from start to finish while the tracker was not watching
- * (SpoolmanSync, or its connection, down throughout): the printer shows a job
+ * (Spoolman Kiosk, or its connection, down throughout): the printer shows a job
  * other than the last one recorded, completed. Undefined while its status is
  * not known yet. A job that ended any other way may have used nothing (one
  * cancelled while preparing), so only completed ones are reported.

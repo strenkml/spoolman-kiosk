@@ -82,7 +82,7 @@ function MissingEntitiesAlert({ reports }: { reports: MissingEntityReport[] }) {
           This usually means your printer or integration version doesn&apos;t expose these
           sensors. Please{' '}
           <a
-            href="https://github.com/gibz104/SpoolmanSync/issues"
+            href="https://github.com/strenkml/spoolman-kiosk/issues"
             target="_blank"
             rel="noreferrer"
             className="underline"
@@ -278,7 +278,7 @@ export default function AutomationsPage() {
   // Generate config for manual mode
   const generateConfig = async (useSecretsOverride?: boolean): Promise<boolean> => {
     if (!webhookUrl.trim()) {
-      toast.error('Please enter the SpoolmanSync URL');
+      toast.error('Please enter the Spoolman Kiosk URL');
       return false;
     }
     const useSecrets = useSecretsOverride ?? useHaSecrets;
@@ -433,7 +433,7 @@ export default function AutomationsPage() {
                   <Badge variant="secondary">{addonMode ? 'Add-on Mode' : 'Embedded Mode'}</Badge>
                 </CardTitle>
                 <CardDescription>
-                  Home Assistant tells SpoolmanSync when a spool is inserted or removed. Filament usage is tracked by SpoolmanSync itself and needs no automation.
+                  Home Assistant tells Spoolman Kiosk when a spool is inserted or removed. Filament usage is tracked by Spoolman Kiosk itself and needs no automation.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -451,7 +451,7 @@ export default function AutomationsPage() {
                       <span className="font-medium">Automations Configured</span>
                     </div>
                     <p className="text-sm text-green-600 dark:text-green-400 mt-1">
-                      SpoolmanSync is watching your printer trays: when you swap a spool, its assignment is updated automatically.
+                      Spoolman Kiosk is watching your printer trays: when you swap a spool, its assignment is updated automatically.
                     </p>
                   </div>
                 ) : printerError ? (
@@ -496,7 +496,7 @@ export default function AutomationsPage() {
                 ) : (
                   <div className="p-4 bg-blue-50 dark:bg-blue-950 rounded-lg border border-blue-200 dark:border-blue-800">
                     <p className="text-sm text-blue-700 dark:text-blue-300 mb-3">
-                      Click the button below to automatically configure Home Assistant to report tray changes to SpoolmanSync.
+                      Click the button below to automatically configure Home Assistant to report tray changes to Spoolman Kiosk.
                       This will:
                     </p>
                     <ul className="list-disc list-inside text-sm text-blue-600 dark:text-blue-400 space-y-1 mb-4">
@@ -674,7 +674,7 @@ export default function AutomationsPage() {
 
               <div className="space-y-2">
                 <label htmlFor="webhookUrl" className="text-sm font-medium">
-                  SpoolmanSync URL
+                  Spoolman Kiosk URL
                 </label>
                 <input
                   id="webhookUrl"
@@ -685,7 +685,7 @@ export default function AutomationsPage() {
                   className="w-full px-3 py-2 border rounded-md bg-background text-sm"
                 />
                 <p className="text-xs text-muted-foreground">
-                  The URL where Home Assistant can reach this SpoolmanSync instance.
+                  The URL where Home Assistant can reach this Spoolman Kiosk instance.
                   {webhookUrl.includes('localhost') && (
                     <span className="text-amber-600 dark:text-amber-400 block mt-1">
                       Note: &quot;localhost&quot; only works if Home Assistant is on the same machine.
@@ -820,7 +820,7 @@ export default function AutomationsPage() {
                     )}
                     <li>
                       Copy the <strong>configuration.yaml</strong> content above and add it to your Home Assistant <code>configuration.yaml</code> file.
-                      If an earlier version&apos;s SpoolmanSync block is already there, replace it: usage is now tracked by SpoolmanSync itself,
+                      If an earlier version&apos;s Spoolman Kiosk block is already there, replace it: usage is now tracked by Spoolman Kiosk itself,
                       so its <code>input_number</code>, <code>utility_meter</code> and <code>template</code> entries are no longer needed
                     </li>
                     <li>
@@ -838,7 +838,7 @@ export default function AutomationsPage() {
                     <AlertDescription>
                       A full restart is required. <strong>Reloading automations is not enough.</strong> The
                       <code className="mx-1">rest_command</code> above is only created on restart. Without it, tray
-                      changes will not reach SpoolmanSync. Filament usage does not depend on this because SpoolmanSync
+                      changes will not reach Spoolman Kiosk. Filament usage does not depend on this because Spoolman Kiosk
                       reads it directly from Home Assistant.
                     </AlertDescription>
                   </Alert>

@@ -43,7 +43,7 @@ export async function linkTag(spoolId: number, uid: string, { move = true } = {}
     if (!res.ok) return { supported: true, linked: false, error: data.error || 'Could not link the tag in Spoolman' };
     return { supported: data.supported !== false, linked: !!data.linked, movedFrom: data.movedFrom ?? null };
   } catch {
-    return { supported: true, linked: false, error: 'SpoolmanSync could not be reached' };
+    return { supported: true, linked: false, error: 'Spoolman Kiosk could not be reached' };
   }
 }
 
@@ -74,7 +74,7 @@ export async function scanOpenPrintTag(
     }
     return { supported: data.supported !== false, scan: data.scan };
   } catch {
-    return { supported: true, error: 'SpoolmanSync could not be reached' };
+    return { supported: true, error: 'Spoolman Kiosk could not be reached' };
   }
 }
 

@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "SpoolmanSync",
+  title: "Spoolman Kiosk",
   description: "Automatic filament tracking for Bambu Lab and Creality printers with Spoolman",
 };
 
@@ -41,7 +41,7 @@ export default async function RootLayout({
           {ingressPath && <IngressPatcher ingressPath={ingressPath} />}
           {children}
           <footer className="w-full py-3 text-center text-xs text-muted-foreground/50">
-            SpoolmanSync v{process.env.APP_VERSION}
+            Spoolman Kiosk v{process.env.APP_VERSION}
           </footer>
           <Toaster />
         </Providers>

@@ -8,7 +8,7 @@ import { UsageTracker } from './tracker';
 
 /**
  * Randomized print histories with the disturbances real setups see (Home
- * Assistant and SpoolmanSync restarting, Spoolman going down, the printer
+ * Assistant and Spoolman Kiosk restarting, Spoolman going down, the printer
  * dropping off, glitched readings, jobs resumed after power loss), checked
  * against what each print actually used. FUZZ_RUNS=500 (and FUZZ_FROM, the
  * first seed) for a long run; FUZZ_SEED reruns one history.

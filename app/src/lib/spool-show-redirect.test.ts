@@ -5,8 +5,8 @@ import { ingressPathFromHeader } from './ingress-path';
 import { parseScanLink, spoolIdFromSegment } from './scan-codes';
 
 /**
- * Spoolman's spool links (/spool/show/<id>) open SpoolmanSync's scan page, so
- * a label made for Spoolman works once SpoolmanSync's address replaces
+ * Spoolman's spool links (/spool/show/<id>) open Spoolman Kiosk's scan page, so
+ * a label made for Spoolman works once Spoolman Kiosk's address replaces
  * Spoolman's.
  */
 

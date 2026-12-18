@@ -1,4 +1,4 @@
-# SpoolmanSync Add-on
+# Spoolman Kiosk Add-on
 
 Automatic filament tracking for Bambu Lab and Creality printers with Spoolman.
 
@@ -7,8 +7,8 @@ Automatic filament tracking for Bambu Lab and Creality printers with Spoolman.
 1. Add this repository to your Home Assistant add-on store:
    - Go to **Settings** → **Apps** → **Install app** (before HA 2026.2: **Settings** → **Add-ons** → **Add-on Store**)
    - Click **⋮** (top right) → **Repositories**
-   - Add: `https://github.com/gibz104/SpoolmanSync`
-2. Find **SpoolmanSync** and click **Install**
+   - Add: `https://github.com/strenkml/spoolman-kiosk`
+2. Find **Spoolman Kiosk** and click **Install**
 3. Start the add-on and enable **Show in sidebar**
 
 ## Configuration
@@ -18,7 +18,7 @@ Automatic filament tracking for Bambu Lab and Creality printers with Spoolman.
 | `spoolman_url` | URL to your Spoolman instance (e.g., `http://192.168.1.100:7912`) |
 | `port` | Port for direct access / QR code scanning (default: `3000`). Change this if another add-on or service is already using port 3000. |
 
-You can also configure the Spoolman URL from the SpoolmanSync Settings page after opening the add-on.
+You can also configure the Spoolman URL from the Spoolman Kiosk Settings page after opening the add-on.
 
 ## Requirements
 
@@ -28,8 +28,8 @@ You can also configure the Spoolman URL from the SpoolmanSync Settings page afte
 
 ## Full Documentation
 
-For detailed usage instructions, feature guides, and troubleshooting, see the [SpoolmanSync documentation](https://github.com/gibz104/SpoolmanSync#readme).
+For detailed usage instructions, feature guides, and troubleshooting, see the [Spoolman Kiosk documentation](https://github.com/strenkml/spoolman-kiosk#readme).
 
 ## Support
 
-[GitHub Issues](https://github.com/gibz104/SpoolmanSync/issues)
+[GitHub Issues](https://github.com/strenkml/spoolman-kiosk/issues)

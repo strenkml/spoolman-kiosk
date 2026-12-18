@@ -39,7 +39,7 @@ export async function GET(request: NextRequest) {
     // Build where clause based on filter
     let where = {};
     if (filter === 'actions') {
-      // Only show logs where SpoolmanSync took an action
+      // Only show logs where Spoolman Kiosk took an action
       where = {
         type: {
           in: ['spool_usage', 'spool_change', 'spool_unassign', 'spool_assign', 'tag_stored'],

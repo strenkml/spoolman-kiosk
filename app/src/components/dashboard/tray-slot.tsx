@@ -728,7 +728,7 @@ export function TraySlot({
           </DialogTitle>
           <DialogDescription>
             {suggested.size > 0
-              ? 'SpoolmanSync doesn\'t know the Bambu spool in this tray yet. The spools that match it are listed first.'
+              ? 'Spoolman Kiosk doesn\'t know the Bambu spool in this tray yet. The spools that match it are listed first.'
               : 'Search and select a spool from your Spoolman inventory.'}
           </DialogDescription>
         </DialogHeader>

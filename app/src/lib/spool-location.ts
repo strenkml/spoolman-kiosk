@@ -34,7 +34,7 @@ export const LOCATION_SYNC_KEY = 'sync_spoolman_location';
  * Settings key for the optional "location when unassigned" holding pen.
  *
  * Empty (the default) keeps the original behavior of unsetting `location`. Only
- * consulted when LOCATION_SYNC_KEY is on — SpoolmanSync never touches `location`
+ * consulted when LOCATION_SYNC_KEY is on — Spoolman Kiosk never touches `location`
  * at all otherwise, so this setting is inert on its own.
  */
 export const UNASSIGNED_LOCATION_KEY = 'unassigned_spool_location';
@@ -49,7 +49,7 @@ export type LocationGranularity = 'tray' | 'ams';
 export const LOCATION_GRANULARITY_KEY = 'location_granularity';
 
 /**
- * Granularities SpoolmanSync has written labels under, so switching back and
+ * Granularities Spoolman Kiosk has written labels under, so switching back and
  * forth can recognize its own older labels and migrate them.
  *
  * An install with nothing recorded has only ever written tray-level labels,
@@ -156,7 +156,7 @@ export function realTraySuffix(
 }
 
 /**
- * Tray suffixes SpoolmanSync used to write for this tray but no longer does.
+ * Tray suffixes Spoolman Kiosk used to write for this tray but no longer does.
  *
  * An external slot was always "External". Dual-nozzle printers now number their
  * two slots, so a spool sitting in one still carries the old label until it is
@@ -182,7 +182,7 @@ export function legacyTraySuffixes(
   if (isExternal) add('External');
 
   // An AMS 3H was listed as "AMS 1", with its first four trays only, until
-  // SpoolmanSync recognized it: ha-bambulab 2.4 names its device "..._AMS_3H",
+  // Spoolman Kiosk recognized it: ha-bambulab 2.4 names its device "..._AMS_3H",
   // which read as no unit number. (2.3 and earlier never registered one.)
   // Likewise an AMS 3P (seven trays) fell back to "AMS 1" until recognized.
   if (
@@ -271,7 +271,7 @@ export function virtualLocationLabel(printerName: string): string {
 /** A tray's current location label, plus labels we wrote for it in the past. */
 interface TrayLabels {
   label: string;
-  /** Labels SpoolmanSync itself wrote before, still ours to clear or migrate. */
+  /** Labels Spoolman Kiosk itself wrote before, still ours to clear or migrate. */
   aliases: string[];
 }
 
@@ -400,7 +400,7 @@ export interface LocationPatchClient {
 
 /**
  * Settings key remembering, per printer prefix, the printer name whose labels
- * SpoolmanSync last wrote, plus former names not yet fully migrated away from.
+ * Spoolman Kiosk last wrote, plus former names not yet fully migrated away from.
  * Value: JSON `{ [prefix]: { current: string, formers: string[] } }`.
  */
 export const LOCATION_PRINTER_NAMES_KEY = 'location_sync_printer_names';
@@ -451,7 +451,7 @@ async function saveStoredNames(names: StoredNames): Promise<void> {
  * old-name location until it was manually re-assigned (forum post 116).
  *
  * Safety model (a hand-set location must NEVER be rewritten):
- * - SpoolmanSync remembers the printer name it last wrote labels under, keyed
+ * - Spoolman Kiosk remembers the printer name it last wrote labels under, keyed
  *   by the rename-immune printer prefix. When the discovered name differs, the
  *   remembered name becomes a "former name", and ONLY locations that exactly
  *   equal `<former name> - <tray suffix>` for the spool's own tray are
@@ -582,7 +582,7 @@ export async function reconcileSpoolLocations(
       const current = (spool.location ?? '').trim();
       if (!current || current === info.label) continue;
 
-      // Shapes this location could have if SpoolmanSync wrote it: the suffix for
+      // Shapes this location could have if Spoolman Kiosk wrote it: the suffix for
       // this tray today, or one written under an older scheme, under the printer's
       // current name or any name it has been renamed away from. Anything else is
       // the user's own text and is left alone.

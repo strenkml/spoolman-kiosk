@@ -2,8 +2,8 @@
  * What a scanned code points at: a QR label, the link on an NFC tag, a line a
  * USB reader types in kiosk mode, or an id typed by hand.
  *
- * Spool links come from SpoolmanSync (/scan/spool/12) and Spoolman
- * (web+spoolman:s-12, /spool/show/12). Slot links come from SpoolmanSync
+ * Spool links come from Spoolman Kiosk (/scan/spool/12) and Spoolman
+ * (web+spoolman:s-12, /spool/show/12). Slot links come from Spoolman Kiosk
  * (/scan/tray/<key>): the AMS tray, external spool or storage slot a spool
  * goes in, so that scanning a spool and then a slot assigns it (#97).
  */

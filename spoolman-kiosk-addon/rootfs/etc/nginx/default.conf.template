@@ -1,4 +1,4 @@
-# Nginx configuration for SpoolmanSync. A template: run.sh fills in the ports.
+# Nginx configuration for Spoolman Kiosk. A template: run.sh fills in the ports.
 # Placeholders rather than default port numbers, so substituting one port can
 # never rewrite another (a `port` option of 8099 used to move both servers).
 # __DIRECT_PORT__  - direct access (QR code scanning, NFC tags from phones)

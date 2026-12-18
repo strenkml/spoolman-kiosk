@@ -163,7 +163,7 @@ export async function POST(request: NextRequest) {
         }, { status: 400 });
       }
 
-      // Discover printers and trays, filtering out any removed from SpoolmanSync.
+      // Discover printers and trays, filtering out any removed from Spoolman Kiosk.
       // By config entry id (#86) - matching the entry title as a substring also
       // dropped printers whose serial merely contained it, which here means
       // generating automations that silently leave those printers untracked.
@@ -172,7 +172,7 @@ export async function POST(request: NextRequest) {
 
       if (printers.length === 0) {
         return NextResponse.json({
-          error: 'No Bambu Lab printers found. Please ensure ha-bambulab is configured and printers are added in SpoolmanSync Settings.',
+          error: 'No Bambu Lab printers found. Please ensure ha-bambulab is configured and printers are added in Spoolman Kiosk Settings.',
         }, { status: 400 });
       }
 
@@ -299,7 +299,7 @@ export async function POST(request: NextRequest) {
 
       if (printers.length === 0) {
         return NextResponse.json({
-          error: 'No Bambu Lab printers found. Please add a printer in SpoolmanSync Settings first.',
+          error: 'No Bambu Lab printers found. Please add a printer in Spoolman Kiosk Settings first.',
         }, { status: 400 });
       }
 
@@ -387,7 +387,7 @@ export async function POST(request: NextRequest) {
         // configuration.yaml, which also held the old usage-tracking helpers.
         let cleanedConfig = stripSpoolmanSyncConfig(existingConfig);
         if (cleanedConfig !== existingConfig) {
-          console.log('Stripped legacy SpoolmanSync config block from configuration.yaml');
+          console.log('Stripped legacy Spoolman Kiosk config block from configuration.yaml');
         }
 
         // Step 1b: Repair the duplicate-packages state older versions could
@@ -397,7 +397,7 @@ export async function POST(request: NextRequest) {
         const repair = repairDuplicatePackagesDirective(cleanedConfig);
         if (repair.repaired) {
           cleanedConfig = repair.content;
-          console.log('Removed duplicate SpoolmanSync packages directive from configuration.yaml (issue #73 repair)');
+          console.log('Removed duplicate Spoolman Kiosk packages directive from configuration.yaml (issue #73 repair)');
         }
 
         // Step 2: Detect current packages configuration style and target path
@@ -430,7 +430,7 @@ export async function POST(request: NextRequest) {
             return NextResponse.json({
               error: `Cannot configure automatically: ${directiveResult.conflict}. ` +
                 `No configuration files were modified; configure a packages entry that loads ${packageFilePath}, ` +
-                'or share your configuration.yaml formatting at https://github.com/gibz104/SpoolmanSync/issues so detection can be improved.',
+                'or share your configuration.yaml formatting at https://github.com/strenkml/spoolman-kiosk/issues so detection can be improved.',
             }, { status: 400 });
           }
           finalConfig = directiveResult.content;
@@ -440,9 +440,9 @@ export async function POST(request: NextRequest) {
           const withEntry = addPackageEntry(finalConfig, packagesConfig);
           if (withEntry === finalConfig) {
             return NextResponse.json({
-              error: 'Cannot configure automatically: configuration.yaml has a packages: block SpoolmanSync could not add an entry to. ' +
+              error: 'Cannot configure automatically: configuration.yaml has a packages: block Spoolman Kiosk could not add an entry to. ' +
                 'No configuration files were modified; add "spoolmansync: !include spoolmansync_package.yaml" under your packages: block yourself, ' +
-                'or share your configuration.yaml formatting at https://github.com/gibz104/SpoolmanSync/issues so detection can be improved.',
+                'or share your configuration.yaml formatting at https://github.com/strenkml/spoolman-kiosk/issues so detection can be improved.',
             }, { status: 400 });
           }
           finalConfig = withEntry;
@@ -627,7 +627,7 @@ export async function POST(request: NextRequest) {
 
       await createActivityLog({
         type: 'automation_created',
-        message: `Auto-configured SpoolmanSync for ${config.printerCount} printer(s), ${config.trayCount} tray(s)`,
+        message: `Auto-configured Spoolman Kiosk for ${config.printerCount} printer(s), ${config.trayCount} tray(s)`,
         details: { printers: printers.map(p => p.name), trayIds: allTrayIds },
       });
 

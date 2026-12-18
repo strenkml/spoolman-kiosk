@@ -166,7 +166,7 @@ export class UsageTracker {
 
   async start(): Promise<void> {
     for (const sessionId of await markInterruptedWrites()) {
-      await this.addAttention(sessionId, ['SpoolmanSync stopped while writing a deduction for this print; check the spool\'s weight in Spoolman.']);
+      await this.addAttention(sessionId, ['Spoolman Kiosk stopped while writing a deduction for this print; check the spool\'s weight in Spoolman.']);
     }
     for (const row of await prisma.printSession.findMany({ where: { endedAt: null } })) {
       const state: SessionState = JSON.parse(row.state);
@@ -237,7 +237,7 @@ export class UsageTracker {
       if (removed.length === 0) return;
       await createActivityLog({
         type: 'ha_cleanup',
-        message: `Removed ${removed.length} entities left in Home Assistant by SpoolmanSync's old usage tracking: ${removed.join(', ')}`,
+        message: `Removed ${removed.length} entities left in Home Assistant by Spoolman Kiosk's old usage tracking: ${removed.join(', ')}`,
         details: { removed },
       });
     } catch (err) {
@@ -575,7 +575,7 @@ export class UsageTracker {
     await this.finish(watch, id, ended.used, this.deps.now(), serialCheckedKeys);
   }
 
-  /** A print that ran while SpoolmanSync was not watching: what it used is unknown, so it is only recorded. */
+  /** A print that ran while Spoolman Kiosk was not watching: what it used is unknown, so it is only recorded. */
   private async recordMissed(watch: PrinterWatch, job: Job): Promise<void> {
     const now = new Date(this.deps.now());
     const state: SessionState = {
@@ -586,7 +586,7 @@ export class UsageTracker {
       data: { printer: watch.prefix, name: job.name ?? job.file, startedAt: now, endedAt: now, outcome: 'missed', settled: true, state: JSON.stringify(state) },
     });
     this.previous.set(watch.prefix, previousPrint(state, 'missed', now.getTime()));
-    await this.addAttention(row.id, ['This print finished while SpoolmanSync was not following the printer, so nothing was deducted for it; deduct it in Spoolman.']);
+    await this.addAttention(row.id, ['This print finished while Spoolman Kiosk was not following the printer, so nothing was deducted for it; deduct it in Spoolman.']);
   }
 
   /** Write an ended print's final amounts; once complete, record it and stop retrying. */
@@ -646,7 +646,7 @@ export class UsageTracker {
 
   /** Retry ended prints whose deductions are not all written yet. */
   private async settleEnded(): Promise<void> {
-    // A print on a printer no longer watched (removed from SpoolmanSync) can never end.
+    // A print on a printer no longer watched (removed from Spoolman Kiosk) can never end.
     for (const [prefix, open] of this.open) {
       if (this.watches.has(prefix) || this.deps.now() - open.savedAt < ABANDON_AFTER_MS) continue;
       this.open.delete(prefix);
@@ -994,7 +994,7 @@ export async function startUsageTracker(): Promise<void> {
     now: () => Date.now(),
   });
   await slot.instance.start();
-  console.log('[usage] Tracking filament usage in SpoolmanSync');
+  console.log('[usage] Tracking filament usage in Spoolman Kiosk');
 }
 
 export function usageTracker(): UsageTracker | null {

@@ -10,7 +10,7 @@ const HIDDEN_PRINTERS_KEY = 'hidden_printers';
 
 /**
  * Get the list of hidden printer entries (entry_id + title) that
- * the user has removed from SpoolmanSync.
+ * the user has removed from Spoolman Kiosk.
  */
 export async function getHiddenPrinters(): Promise<{ entryId: string; title: string }[]> {
   const setting = await prisma.settings.findUnique({ where: { key: HIDDEN_PRINTERS_KEY } });
@@ -38,7 +38,7 @@ async function saveHiddenPrinters(hidden: { entryId: string; title: string }[]):
 /**
  * GET /api/printers/setup
  * Get config entries for all supported printer integrations (Bambu Lab, Creality),
- * filtered to exclude printers the user has removed from SpoolmanSync.
+ * filtered to exclude printers the user has removed from Spoolman Kiosk.
  * Also returns hidden entries so the UI can offer to re-add them.
  */
 export async function GET() {
@@ -98,7 +98,7 @@ export async function GET() {
       }
     }
 
-    // Filter out printers the user has hidden from SpoolmanSync
+    // Filter out printers the user has hidden from Spoolman Kiosk
     const hiddenIds = new Set(activeHidden.map(h => h.entryId));
     const visibleEntries = allEntries.filter(e => !hiddenIds.has(e.entry_id));
     const hiddenEntries = allEntries.filter(e => hiddenIds.has(e.entry_id));
@@ -199,9 +199,9 @@ export async function POST(request: NextRequest) {
 
 /**
  * DELETE /api/printers/setup
- * Remove a printer from SpoolmanSync (hides it from the UI).
+ * Remove a printer from Spoolman Kiosk (hides it from the UI).
  * Does NOT remove the printer from Home Assistant or ha-bambulab.
- * Also cleans up any SpoolmanSync automation records for the printer.
+ * Also cleans up any Spoolman Kiosk automation records for the printer.
  *
  * Body: { entryId: string }
  */
@@ -235,7 +235,7 @@ export async function DELETE(request: NextRequest) {
         if (entry) {
           entryTitle = entry.title;
 
-          // Clean up SpoolmanSync automation records for this printer, matching
+          // Clean up Spoolman Kiosk automation records for this printer, matching
           // the automation id built from its stable prefix. Matching the entry
           // title instead deleted other printers' records, because SQLite's
           // LIKE is case-insensitive and a title like "A1" is a substring of

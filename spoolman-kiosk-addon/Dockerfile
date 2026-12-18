@@ -1,4 +1,4 @@
-# SpoolmanSync Home Assistant Add-on
+# Spoolman Kiosk Home Assistant Add-on
 # Builds the Next.js app with nginx for HA ingress proxy
 
 # Accept BUILD_FROM for Supervisor compatibility but use node:24-alpine
@@ -67,8 +67,8 @@ COPY --from=prod-deps /app/node_modules ./node_modules
 # Copy nginx template and run script
 # Paths are relative to repo root (build context set in CI workflow)
 RUN rm -f /etc/nginx/http.d/default.conf
-COPY spoolmansync-ha-addon/rootfs/etc/nginx/default.conf.template /etc/nginx/default.conf.template
-COPY spoolmansync-ha-addon/rootfs/run.sh /run.sh
+COPY spoolman-kiosk-addon/rootfs/etc/nginx/default.conf.template /etc/nginx/default.conf.template
+COPY spoolman-kiosk-addon/rootfs/run.sh /run.sh
 RUN chmod a+x /run.sh
 
 EXPOSE 3000 8099

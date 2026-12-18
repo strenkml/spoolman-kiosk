@@ -5,8 +5,8 @@ import { scanTargetPath, spoolIdFromSegment } from '@/lib/scan-codes';
 /**
  * Spoolman's link to a spool, /spool/show/<id>, opens that spool's scan page.
  * A QR label or NFC tag made for Spoolman, by Spoolman or a label tool that
- * links to Spoolman's spool page, then works with SpoolmanSync by putting
- * SpoolmanSync's address in place of Spoolman's.
+ * links to Spoolman's spool page, then works with Spoolman Kiosk by putting
+ * Spoolman Kiosk's address in place of Spoolman's.
  *
  * The redirect is a path with no host, so the browser stays on the address it
  * used: the direct access port, a reverse proxy, or Home Assistant's ingress,

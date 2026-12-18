@@ -1,8 +1,8 @@
-# SpoolmanSync - Pre-configured Home Assistant
-# This is a minimal configuration optimized for SpoolmanSync integration
+# Spoolman Kiosk - Pre-configured Home Assistant
+# This is a minimal configuration optimized for Spoolman Kiosk integration
 
 homeassistant:
-  name: SpoolmanSync HA
+  name: Spoolman Kiosk HA
   unit_system: metric
   time_zone: UTC
   auth_providers:
@@ -27,7 +27,7 @@ logger:
   logs:
     custom_components.bambu_lab.frontend: warning
 
-# Enable API for SpoolmanSync integration
+# Enable API for Spoolman Kiosk integration
 api:
 
 # HTTP configuration - allow API access from docker network
@@ -46,4 +46,4 @@ http:
 automation: !include automations.yaml
 
 # Home Assistant 2026.11+ loads the built-in Marketplace automatically
-# Printers are configured via ha-bambulab or ha_creality_ws in SpoolmanSync Settings
+# Printers are configured via ha-bambulab or ha_creality_ws in Spoolman Kiosk Settings

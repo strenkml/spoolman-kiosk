@@ -115,7 +115,7 @@ describe('resolveWebhookFormat & buildWebhookRequest', () => {
     expect(resolveWebhookFormat(url, 'auto')).toBe('discord');
     const req = buildWebhookRequest(url, 'auto', samplePayload);
     const parsed = JSON.parse(req.body);
-    expect(parsed.username).toBe('SpoolmanSync');
+    expect(parsed.username).toBe('Spoolman Kiosk');
     expect(parsed.embeds[0].title).toBe(samplePayload.title);
     expect(parsed.embeds[0].description).toBe(samplePayload.message);
     expect(parsed.embeds[0].color).toBe(0xef4444);

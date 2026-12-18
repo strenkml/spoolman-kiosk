@@ -54,6 +54,6 @@ describe('linkTag', () => {
 
   it('never throws, even when the server cannot be reached', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new TypeError('Failed to fetch'); }));
-    expect(await linkTag(3, '04A2B3C4')).toMatchObject({ linked: false, error: 'SpoolmanSync could not be reached' });
+    expect(await linkTag(3, '04A2B3C4')).toMatchObject({ linked: false, error: 'Spoolman Kiosk could not be reached' });
   });
 });

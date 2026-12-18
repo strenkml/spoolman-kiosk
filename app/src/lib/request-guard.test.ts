@@ -10,7 +10,7 @@ describe('isCrossSiteApiRequest', () => {
     expect(isCrossSiteApiRequest('/api', 'GET', 'cross-site')).toBe(true);
   });
 
-  it("lets SpoolmanSync's own pages, typed addresses and clients that are not browsers through", () => {
+  it("lets Spoolman Kiosk's own pages, typed addresses and clients that are not browsers through", () => {
     expect(isCrossSiteApiRequest('/api/settings', 'POST', 'same-origin')).toBe(false);
     expect(isCrossSiteApiRequest('/api/spools', 'GET', 'none')).toBe(false);
     // Home Assistant's webhook calls send no Sec-Fetch-Site.

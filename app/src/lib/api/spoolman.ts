@@ -169,7 +169,7 @@ export function parseExtraValue(value: string | undefined): string {
  * Normalize a spool serial / RFID tag for comparison.
  *
  * Values reach us from three places that don't agree on formatting:
- *  - SpoolmanSync's own writes (`setSpoolTag`) — JSON-encoded, e.g. `"\"AB12\""`
+ *  - Spoolman Kiosk's own writes (`setSpoolTag`) — JSON-encoded, e.g. `"\"AB12\""`
  *  - hand-edits in Spoolman's UI or via its API — may be stored bare, e.g. `AB12`
  *  - ha-bambulab's `tray_uuid` attribute — casing is not guaranteed stable
  *
@@ -254,7 +254,7 @@ export type EntityIdResolver = (entityId: string) => Promise<string>;
 export type LocationResolver = (trayKey: string) => Promise<string>;
 
 /**
- * Tells whether a `location` currently on a spool is one SpoolmanSync wrote for
+ * Tells whether a `location` currently on a spool is one Spoolman Kiosk wrote for
  * that tray — the label it would write now, or one it wrote under an older
  * scheme (an external slot that has since been numbered). Used only to decide
  * whether an unassign may clear the field, so a hand-set location still survives.
@@ -324,7 +324,7 @@ export class SpoolmanClient {
    * unassigned, instead of being unset.
    *
    * Applies only inside the same guard as the clear — the location is replaced
-   * only when it still equals the label SpoolmanSync wrote for the tray being
+   * only when it still equals the label Spoolman Kiosk wrote for the tray being
    * left, so a location set by hand is never overwritten. Has no effect unless
    * a location resolver is also set (i.e. location sync is enabled), and an
    * empty value keeps the original clear-on-unassign behavior.
@@ -1072,7 +1072,7 @@ export class SpoolmanClient {
 
   /**
    * Ensure all required extra fields exist in Spoolman
-   * This is required for SpoolmanSync to track tray assignments and barcode scanning
+   * This is required for Spoolman Kiosk to track tray assignments and barcode scanning
    */
   async ensureRequiredFieldsExist(): Promise<void> {
     const requiredFields = [
@@ -1091,7 +1091,7 @@ export class SpoolmanClient {
         }
       }
     } catch (error) {
-      console.error('[SpoolmanSync] Failed to ensure required fields exist:', error);
+      console.error('[Spoolman Kiosk] Failed to ensure required fields exist:', error);
       throw new Error('Failed to configure Spoolman extra fields. Please ensure Spoolman is accessible and try again.');
     }
   }

@@ -11,7 +11,7 @@ import { isPositiveSafeInt, trimTrailingSlashes } from '@/lib/url-safety';
 /** Matches Spoolman's READER_ID_PATTERN (`[A-Za-z0-9._:-]`). */
 export const TAG_READER_ID_PATTERN = /^[A-Za-z0-9._:-]{1,128}$/;
 
-/** Reader ID used internally when SpoolmanSync submits web OpenPrintTag scans. */
+/** Reader ID used internally when Spoolman Kiosk submits web OpenPrintTag scans. */
 export const INTERNAL_WEB_READER_ID = 'spoolmansync-web';
 
 export interface RelayTagScan {
