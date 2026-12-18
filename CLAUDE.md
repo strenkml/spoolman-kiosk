@@ -1,15 +1,15 @@
 # spoolman-kiosk
 
 Spoolman Kiosk is a hard fork of [SpoolmanSync](https://github.com/gibz104/SpoolmanSync) (MIT, based
-on v2.3.4). It keeps SpoolmanSync's Home Assistant AMS assignment and adds kiosk features. The target
+on v2.3.4). It keeps Spoolman Kiosk's Home Assistant AMS assignment and adds kiosk features. The target
 setup is a Surface running Linux next to the printers, with a keyboard and a USB NFC reader that types
 tag UIDs like a keyboard. The fork does not track upstream; the `upstream` remote only exists to
 cherry-pick fixes. Keep the README credit to upstream.
 
-Branding: user-facing text says "Spoolman Kiosk". Internal identifiers keep the upstream name on
-purpose, so existing data and Home Assistant setups keep working: `spoolmansync.db`, `spoolmansync_*`
-webhook/secret/automation IDs, the `X-SpoolmanSync-Token` header, and everything `ha-config-generator.ts`
-emits. Do not rename those.
+Branding: everything is named Spoolman Kiosk, including internal identifiers (`spoolman-kiosk.db`,
+`spoolman_kiosk_*` webhook/secret/automation IDs, the `X-Spoolman-Kiosk-Token` header). Only the Home
+Assistant OAuth client ID `http://spoolmansync` (Prisma default and migration) and historical CHANGELOG
+entries keep the upstream name. There is no migration from an upstream SpoolmanSync install.
 
 ## Layout
 

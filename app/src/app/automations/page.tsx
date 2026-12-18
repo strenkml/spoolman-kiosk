@@ -516,7 +516,7 @@ export default function AutomationsPage() {
                           Reference webhook token from secrets.yaml
                         </Label>
                         <p className="text-xs text-muted-foreground">
-                          Writes <code>spoolmansync_token</code> to Home Assistant&apos;s <code>secrets.yaml</code> and references it with <code>!secret</code> instead of putting the token in the package file.
+                          Writes <code>spoolman_kiosk_token</code> to Home Assistant&apos;s <code>secrets.yaml</code> and references it with <code>!secret</code> instead of putting the token in the package file.
                         </p>
                       </div>
                     </div>
@@ -544,7 +544,7 @@ export default function AutomationsPage() {
                           Reference webhook token from secrets.yaml
                         </Label>
                         <p className="text-xs text-muted-foreground">
-                          Writes <code>spoolmansync_token</code> to Home Assistant&apos;s <code>secrets.yaml</code> and references it with <code>!secret</code>. Click Reconfigure Automations to apply.
+                          Writes <code>spoolman_kiosk_token</code> to Home Assistant&apos;s <code>secrets.yaml</code> and references it with <code>!secret</code>. Click Reconfigure Automations to apply.
                         </p>
                       </div>
                     </div>
@@ -707,7 +707,7 @@ export default function AutomationsPage() {
                     Reference webhook token from secrets.yaml
                   </Label>
                   <p className="text-xs text-muted-foreground">
-                    Uses <code>!secret spoolmansync_token</code> in <code>configuration.yaml</code> and shows a separate <code>secrets.yaml</code> entry so the token stays out of version-controlled configs.
+                    Uses <code>!secret spoolman_kiosk_token</code> in <code>configuration.yaml</code> and shows a separate <code>secrets.yaml</code> entry so the token stays out of version-controlled configs.
                   </p>
                 </div>
               </div>
@@ -825,7 +825,7 @@ export default function AutomationsPage() {
                     </li>
                     <li>
                       Copy the <strong>automations.yaml</strong> content above and add it to your Home Assistant <code>automations.yaml</code> file,
-                      replacing any <code>spoolmansync_</code> automations from an earlier version
+                      replacing any <code>spoolman_kiosk_</code> automations from an earlier version
                     </li>
                     <li>
                       <strong>Fully restart Home Assistant</strong> (Developer Tools → YAML → Restart Home Assistant,

@@ -203,7 +203,7 @@ export function buildWebhookRequest(
   return {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      source: 'spoolmansync',
+      source: 'spoolman-kiosk',
       id: payload.id,
       category: payload.category,
       severity,

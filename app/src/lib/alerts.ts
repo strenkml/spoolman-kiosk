@@ -47,7 +47,7 @@ const DEFAULT_CONFIG: AlertConfig = {
 
 const SETTINGS_KEY_CONFIG = 'alert_config';
 const SETTINGS_KEY_ALERTS = 'active_alerts';
-const HA_NOTIFICATION_PREFIX = 'spoolmansync_low_filament_';
+const HA_NOTIFICATION_PREFIX = 'spoolman_kiosk_low_filament_';
 
 export async function getAlertConfig(): Promise<AlertConfig> {
   const setting = await prisma.settings.findUnique({ where: { key: SETTINGS_KEY_CONFIG } });

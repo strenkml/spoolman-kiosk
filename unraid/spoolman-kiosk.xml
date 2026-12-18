@@ -14,6 +14,6 @@
     <Icon>https://raw.githubusercontent.com/strenkml/spoolman-kiosk/master/unraid/spoolman-kiosk-icon.png</Icon>
     <Requires>Requires Home Assistant with ha-bambulab (for Bambu Lab) or ha_creality_ws (for Creality) integration installed, and a Spoolman instance.</Requires>
     <Config Name="WebUI Port" Target="3000" Default="3000" Mode="tcp" Description="Web interface port" Type="Port" Display="always" Required="true" Mask="false"/>
-    <Config Name="App Data" Target="/data" Default="/mnt/user/appdata/spoolmansync" Mode="rw" Description="Application data including SQLite database" Type="Path" Display="always" Required="true" Mask="false"/>
+    <Config Name="App Data" Target="/data" Default="/mnt/user/appdata/spoolman-kiosk" Mode="rw" Description="Application data including SQLite database" Type="Path" Display="always" Required="true" Mask="false"/>
     <Config Name="HA Mode" Target="HA_MODE" Default="external" Mode="" Description="Home Assistant mode. Use 'external' to connect to your existing HA instance." Type="Variable" Display="advanced" Required="false" Mask="false">external</Config>
 </Container>

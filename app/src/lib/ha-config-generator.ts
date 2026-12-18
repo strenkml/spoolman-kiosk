@@ -1,9 +1,9 @@
 /**
- * Home Assistant Configuration Generator for SpoolmanSync
+ * Home Assistant Configuration Generator for Spoolman Kiosk
  *
  * Generates the tray-change automations, and the rest_command they call, that
- * tell SpoolmanSync when a spool is inserted or removed. Filament usage is not
- * configured in Home Assistant at all: SpoolmanSync reads the printer entities
+ * tell Spoolman Kiosk when a spool is inserted or removed. Filament usage is not
+ * configured in Home Assistant at all: Spoolman Kiosk reads the printer entities
  * itself (src/lib/usage).
  *
  * Supports multiple AMS/CFS units per printer.
@@ -12,7 +12,7 @@
 import { HAPrinter } from './api/homeassistant';
 
 /**
- * A printer-level entity SpoolmanSync needs but could not find in HA.
+ * A printer-level entity Spoolman Kiosk needs but could not find in HA.
  * Surfaced to the caller (and on to the UI / activity log) rather than only
  * warned to stdout — a missing `print_weight` silently disables all weight
  * deduction for that printer, which is otherwise indistinguishable from
@@ -28,7 +28,7 @@ export interface MissingEntityReport {
 }
 
 /** Key written to Home Assistant's secrets.yaml when !secret mode is enabled (#110). */
-export const HA_SECRET_KEY = 'spoolmansync_token';
+export const HA_SECRET_KEY = 'spoolman_kiosk_token';
 
 export interface GeneratedConfig {
   automationsYaml: string;
@@ -41,15 +41,15 @@ export interface GeneratedConfig {
 }
 
 export interface GenerateHAConfigOptions {
-  /** Reference the webhook token via `!secret spoolmansync_token` instead of a literal value (#110). */
+  /** Reference the webhook token via `!secret spoolman_kiosk_token` instead of a literal value (#110). */
   useSecrets?: boolean;
 }
 
 /** Automation ids this generator writes; anything else in automations.yaml is the user's. */
-const GENERATED_AUTOMATION_ID = /^spoolmansync_(?:update_spool|tray_change)_[A-Za-z0-9_]+$/;
+const GENERATED_AUTOMATION_ID = /^spoolman_kiosk_(?:update_spool|tray_change)_[A-Za-z0-9_]+$/;
 
 /**
- * Generate complete HA configuration for SpoolmanSync
+ * Generate complete HA configuration for Spoolman Kiosk
  */
 export function generateHAConfig(
   printers: HAPrinter[],
@@ -81,7 +81,7 @@ export function generateHAConfig(
     // discoverPrinters() synthesizes a slot for single-spool printers (#68), so
     // this should be unreachable.
     if (slots.length === 0) {
-      console.warn(`[SpoolmanSync] Printer ${printer.prefix} has no AMS trays or external spools; skipping config generation for it.`);
+      console.warn(`[Spoolman Kiosk] Printer ${printer.prefix} has no AMS trays or external spools; skipping config generation for it.`);
       missingEntityReports.push({ prefix: printer.prefix, name: printer.name, missing: ['tray/external spool entities'], breaksUsageTracking: true });
       continue;
     }
@@ -96,7 +96,7 @@ export function generateHAConfig(
         !printer.print_progress_entity ? 'print_progress' : null,
       ].filter((v): v is string => v !== null);
       if (missing.length > 0) {
-        console.warn(`[SpoolmanSync] Missing entities for ${printer.prefix}: ${missing.join(', ')}. Please report at https://github.com/strenkml/spoolman-kiosk/issues`);
+        console.warn(`[Spoolman Kiosk] Missing entities for ${printer.prefix}: ${missing.join(', ')}. Please report at https://github.com/strenkml/spoolman-kiosk/issues`);
         missingEntityReports.push({
           prefix: printer.prefix,
           name: printer.name,
@@ -110,7 +110,7 @@ export function generateHAConfig(
     // and Home Assistant refuses an automation that triggers on one.
     const watchable = slots.filter(id => id.includes('.'));
     if (watchable.length === 0) {
-      automations.push(`# SpoolmanSync: ${printer.prefix} reports no tray or spool entity, so there is no tray change to watch.\n`);
+      automations.push(`# Spoolman Kiosk: ${printer.prefix} reports no tray or spool entity, so there is no tray change to watch.\n`);
       continue;
     }
     automations.push(trayChangeAutomation(
@@ -146,13 +146,13 @@ function trayChangeAutomation(prefix: string, brand: 'bambu_lab' | 'creality', t
   const creality = brand === 'creality';
   const idAttribute = creality ? 'rfid' : 'tray_uuid';
   return `# =============================================================================
-# SpoolmanSync Automation: Tray Change Detection${creality ? ' (Creality)' : ''}
+# Spoolman Kiosk Automation: Tray Change Detection${creality ? ' (Creality)' : ''}
 #
 # Detects physical spool changes (insert/remove) and syncs with Spoolman.
 # Triggers when any ${creality ? 'CFS slot' : 'AMS tray or external spool'} sensor changes state.
 # =============================================================================
-- id: 'spoolmansync_tray_change_${prefix}'
-  alias: SpoolmanSync - Tray Change (${prefix})
+- id: 'spoolman_kiosk_tray_change_${prefix}'
+  alias: Spoolman Kiosk - Tray Change (${prefix})
   description: Detect physical spool changes and auto-assign/unassign in Spoolman
   triggers:
     # Trigger on any state or attribute change for tray sensors
@@ -182,11 +182,11 @@ ${creality
     - action: system_log.write
       data:
         message: >-
-          SPOOLMANSYNC TRAY CHANGE DETECTED${creality ? ' (Creality)' : ''} | {{ tray_entity_id }} |
+          SPOOLMAN KIOSK TRAY CHANGE DETECTED${creality ? ' (Creality)' : ''} | {{ tray_entity_id }} |
           Name: {{ name }} | Material: {{ material }} |
           ${creality ? 'Material code: {{ material_code }}' : 'Spool Serial: {{ tray_uuid }}'} | Color: {{ color }}
         level: info
-    - action: rest_command.spoolmansync_tray_change
+    - action: rest_command.spoolman_kiosk_tray_change
       data:
         tray_entity_id: "{{ tray_entity_id }}"
 ${creality
@@ -216,18 +216,18 @@ function configurationAdditions(
 ): string {
   const secretHeader = webhookSecret
     ? useSecrets
-      ? `\n      X-SpoolmanSync-Token: !secret ${HA_SECRET_KEY}`
-      : `\n      X-SpoolmanSync-Token: "${webhookSecret}"`
+      ? `\n      X-Spoolman-Kiosk-Token: !secret ${HA_SECRET_KEY}`
+      : `\n      X-Spoolman-Kiosk-Token: "${webhookSecret}"`
     : '';
   return `
 # =============================================================================
-# SpoolmanSync Configuration
+# Spoolman Kiosk Configuration
 # Auto-generated for printer(s): ${prefixes.join(', ')}
 # =============================================================================
 
-# REST command the tray-change automations use to notify SpoolmanSync
+# REST command the tray-change automations use to notify Spoolman Kiosk
 rest_command:
-  spoolmansync_tray_change:
+  spoolman_kiosk_tray_change:
     url: ${JSON.stringify(webhookUrl)}
     method: POST
     headers:
@@ -268,7 +268,7 @@ export function mergeAutomations(existingContent: string, newAutomations: string
   const parts = trimmed
     .split(/\n(?=- id:)/)
     .filter(part => !GENERATED_AUTOMATION_ID.test(/^- id:\s*['"]?([^'"\s]+)/.exec(part)?.[1] ?? ''))
-    .map(part => part.replace(/(?:^|\n)# =+\n# SpoolmanSync[^\n]*(?:\n#[^\n]*)*\s*$/, ''));
+    .map(part => part.replace(/(?:^|\n)# =+\n# Spoolman Kiosk[^\n]*(?:\n#[^\n]*)*\s*$/, ''));
 
   const result = parts.join('\n').trim();
   if (!result) return ours || '[]\n';
@@ -284,7 +284,7 @@ export interface PackagesConfig {
   directoryPath?: string;       // For 'directory' style — the path from the !include_dir directive
   insertAfterLineIndex?: number; // For 'named' style — line index to insert after
   entryIndent?: string;         // For 'named' style — indentation string for entries
-  hasSpoolmansync?: boolean;    // Whether a spoolmansync entry already exists
+  hasSpoolmanKiosk?: boolean;    // Whether a spoolman_kiosk entry already exists
 }
 
 /**
@@ -366,7 +366,7 @@ export function detectPackagesConfig(configContent: string): PackagesConfig {
     // Style C (or A with no value): named entries on subsequent lines
     // Scan forward to find entries and the end of the packages block
     let lastEntryEndIndex = i; // default: right after packages: line
-    let hasSpoolmansync = false;
+    let hasSpoolmanKiosk = false;
     // Match the indentation of the entries that actually exist — assuming
     // packagesIndent+2 misindents the inserted entry (and breaks the YAML)
     // for configs indented with 4 spaces or tabs.
@@ -393,9 +393,9 @@ export function detectPackagesConfig(configContent: string): PackagesConfig {
         observedEntryIndent = entryLine.slice(0, entryCurrentIndent);
       }
 
-      // Check for existing spoolmansync entry
-      if (entryTrimmed.startsWith('spoolmansync:') || entryTrimmed.startsWith('spoolmansync :')) {
-        hasSpoolmansync = true;
+      // Check for existing spoolman_kiosk entry
+      if (entryTrimmed.startsWith('spoolman_kiosk:') || entryTrimmed.startsWith('spoolman_kiosk :')) {
+        hasSpoolmanKiosk = true;
       }
     }
 
@@ -410,15 +410,15 @@ export function detectPackagesConfig(configContent: string): PackagesConfig {
       style: 'named',
       insertAfterLineIndex: lastEntryEndIndex,
       entryIndent,
-      hasSpoolmansync,
+      hasSpoolmanKiosk,
     };
   }
 
   return { style: 'none' };
 }
 
-/** The exact directive line SpoolmanSync inserts. Also matched by the repair helper. */
-export const SPOOLMANSYNC_PACKAGES_DIRECTIVE = '  packages: !include_dir_named packages';
+/** The exact directive line Spoolman Kiosk inserts. Also matched by the repair helper. */
+export const SPOOLMAN_KIOSK_PACKAGES_DIRECTIVE = '  packages: !include_dir_named packages';
 
 export interface AddDirectiveResult {
   content: string;
@@ -434,7 +434,7 @@ export interface AddDirectiveResult {
  * block already contains a packages: key in any form, or when homeassistant: has
  * a scalar value (e.g. `homeassistant: !include x.yaml`) that a child key can't
  * be nested under. Inserting anyway used to create a duplicate packages: key;
- * YAML keeps the last one, so the SpoolmanSync package silently never loaded
+ * YAML keeps the last one, so the Spoolman Kiosk package silently never loaded
  * while every check reported success (issue #73). A loud failure the user can
  * act on beats a silent misconfiguration.
  */
@@ -451,7 +451,7 @@ export function addPackagesDirective(configContent: string): AddDirectiveResult 
     if (value) {
       return {
         content: configContent,
-        conflict: `configuration.yaml has "homeassistant: ${value}"; its settings live in another file, so SpoolmanSync cannot add a packages entry under it automatically`,
+        conflict: `configuration.yaml has "homeassistant: ${value}"; its settings live in another file, so Spoolman Kiosk cannot add a packages entry under it automatically`,
       };
     }
 
@@ -463,29 +463,29 @@ export function addPackagesDirective(configContent: string): AddDirectiveResult 
       if (/^packages\s*:/.test(blockTrimmed)) {
         return {
           content: configContent,
-          conflict: 'configuration.yaml already has a packages: entry under homeassistant: that SpoolmanSync could not use',
+          conflict: 'configuration.yaml already has a packages: entry under homeassistant: that Spoolman Kiosk could not use',
         };
       }
     }
 
     // Insert packages directive after homeassistant: line
-    rawLines.splice(i + 1, 0, SPOOLMANSYNC_PACKAGES_DIRECTIVE);
+    rawLines.splice(i + 1, 0, SPOOLMAN_KIOSK_PACKAGES_DIRECTIVE);
     return { content: rawLines.join('\n'), conflict: null };
   }
 
   // No homeassistant: key found — add it at the top
   return {
-    content: `homeassistant:\n${SPOOLMANSYNC_PACKAGES_DIRECTIVE}\n\n` + configContent,
+    content: `homeassistant:\n${SPOOLMAN_KIOSK_PACKAGES_DIRECTIVE}\n\n` + configContent,
     conflict: null,
   };
 }
 
 /**
- * Repair the broken state issue #73 left behind: a SpoolmanSync-inserted
+ * Repair the broken state issue #73 left behind: a Spoolman Kiosk-inserted
  * packages: directive sitting in the same homeassistant: block as the user's
  * own packages: line (duplicate key; YAML keeps the user's, ours never loads).
  *
- * Deliberately narrow: removes ONLY the exact literal SpoolmanSync inserts, and
+ * Deliberately narrow: removes ONLY the exact literal Spoolman Kiosk inserts, and
  * only when at least one OTHER packages: line exists in the same block. A lone
  * packages: line is never touched, whoever wrote it.
  */
@@ -504,7 +504,7 @@ export function repairDuplicatePackagesDirective(configContent: string): { conte
       const blockIndent = lines[j].length - blockTrimmed.length;
       if (blockTrimmed && !blockTrimmed.startsWith('#') && blockIndent === 0) break;
       if (!/^packages\s*:/.test(blockTrimmed)) continue;
-      if (lines[j] === SPOOLMANSYNC_PACKAGES_DIRECTIVE) {
+      if (lines[j] === SPOOLMAN_KIOSK_PACKAGES_DIRECTIVE) {
         ourLineIndexes.push(j);
       } else {
         otherPackagesLines++;
@@ -523,7 +523,7 @@ export function repairDuplicatePackagesDirective(configContent: string): { conte
 }
 
 /**
- * Add a spoolmansync package entry under an existing named packages: block.
+ * Add a spoolman_kiosk package entry under an existing named packages: block.
  */
 export function addPackageEntry(configContent: string, config: PackagesConfig): string {
   if (config.style !== 'named' || config.insertAfterLineIndex === undefined || !config.entryIndent) {
@@ -531,7 +531,7 @@ export function addPackageEntry(configContent: string, config: PackagesConfig): 
   }
 
   const lines = configContent.split('\n');
-  const newLine = `${config.entryIndent}spoolmansync: !include spoolmansync_package.yaml`;
+  const newLine = `${config.entryIndent}spoolman_kiosk: !include spoolman_kiosk_package.yaml`;
   lines.splice(config.insertAfterLineIndex + 1, 0, newLine);
   return lines.join('\n');
 }
@@ -539,27 +539,27 @@ export function addPackageEntry(configContent: string, config: PackagesConfig): 
 /** The only top-level keys the block older versions appended to configuration.yaml ever held. */
 const LEGACY_KEYS = new Set(['input_number', 'utility_meter', 'rest_command', 'template']);
 
-/** Whether a legacy top-level block holds nothing but SpoolmanSync's own entries. */
+/** Whether a legacy top-level block holds nothing but Spoolman Kiosk's own entries. */
 function legacyBlockIsOurs(key: string, body: string[]): boolean {
   if (key === 'template') {
     const ids = body.map(line => /unique_id:\s*["']?([^"'\s]+)/.exec(line)?.[1]).filter(Boolean);
-    return ids.length > 0 && ids.every(id => id!.startsWith('spoolmansync-'));
+    return ids.length > 0 && ids.every(id => id!.startsWith('spoolman-kiosk-'));
   }
   const entries = body.filter(line => line.trim() && !line.trimStart().startsWith('#'));
   const indent = Math.min(...entries.map(line => line.length - line.trimStart().length));
   const children = entries.filter(line => line.length - line.trimStart().length === indent);
-  return children.length > 0 && children.every(line => /^\s*spoolmansync_[\w-]*\s*:/.test(line));
+  return children.length > 0 && children.every(line => /^\s*spoolman_kiosk_[\w-]*\s*:/.test(line));
 }
 
 /**
  * Remove the block versions before packages appended to configuration.yaml
  * (embedded mode, and older add-on installs).
  *
- * It runs from its heading through SpoolmanSync's own top-level keys, each
+ * It runs from its heading through Spoolman Kiosk's own top-level keys, each
  * checked to hold only our entries. The first key that is not ours ends it, so
  * anything the user added below is kept — the old merge deleted it.
  */
-export function stripSpoolmanSyncConfig(configContent: string): string {
+export function stripSpoolmanKioskConfig(configContent: string): string {
   const eol = configContent.includes('\r\n') ? '\r\n' : '\n';
   const lines = configContent.split(/\r?\n/);
   const keyAt = (i: number) => /^([A-Za-z_][\w-]*)\s*:/.exec(lines[i])?.[1];
@@ -586,7 +586,7 @@ export function stripSpoolmanSyncConfig(configContent: string): string {
 }
 
 function isLegacyHeading(line: string): boolean {
-  return /^#\s*SpoolmanSync Configuration\s*$/.test(line);
+  return /^#\s*Spoolman Kiosk Configuration\s*$/.test(line);
 }
 
 /**
@@ -604,7 +604,7 @@ export function toPackageFileContent(configurationAdditions: string): string {
     }
   }
 
-  return '# SpoolmanSync package (auto-generated, do not edit manually)\n' +
+  return '# Spoolman Kiosk package (auto-generated, do not edit manually)\n' +
     lines.slice(firstKeyIndex).join('\n');
 }
 
@@ -705,7 +705,7 @@ export function upsertSecretEntry(existingContent: string, key: string, value: s
       if (/^\.\.\.(?:\s|$)/.test(line)) {
         return {
           content: existingContent,
-          conflict: 'secrets.yaml contains a YAML document-end marker (...) that SpoolmanSync cannot update automatically',
+          conflict: 'secrets.yaml contains a YAML document-end marker (...) that Spoolman Kiosk cannot update automatically',
         };
       }
       if (/^---(?:\s+(?:#.*)?|\s*)$/.test(line)) {
@@ -744,7 +744,7 @@ export function upsertSecretEntry(existingContent: string, key: string, value: s
   if (matches.length > 1) {
     return {
       content: existingContent,
-      conflict: `secrets.yaml has multiple ${key} entries that SpoolmanSync cannot update automatically`,
+      conflict: `secrets.yaml has multiple ${key} entries that Spoolman Kiosk cannot update automatically`,
     };
   }
 
@@ -771,7 +771,7 @@ export function upsertSecretEntry(existingContent: string, key: string, value: s
     if (isBlockScalar || unclosedQuote || hasIndentedContinuation) {
       return {
         content: existingContent,
-        conflict: `secrets.yaml has a multi-line ${key} entry that SpoolmanSync cannot update automatically`,
+        conflict: `secrets.yaml has a multi-line ${key} entry that Spoolman Kiosk cannot update automatically`,
       };
     }
     rawLines[idx] = entry;

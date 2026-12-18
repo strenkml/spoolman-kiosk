@@ -1,4 +1,4 @@
-const COOKIE_NAME = 'spoolmansync-kiosk';
+const COOKIE_NAME = 'spoolman-kiosk-mode';
 
 export function isKioskMode(): boolean {
   if (typeof document === 'undefined') return false;

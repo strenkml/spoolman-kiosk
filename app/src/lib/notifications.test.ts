@@ -17,7 +17,7 @@ import { GET as getNotificationsRoute, POST as postNotificationsRoute } from '@/
 import type { HomeAssistantClient } from './api/homeassistant';
 
 const samplePayload: NotificationPayload = {
-  id: 'spoolmansync_test',
+  id: 'spoolman_kiosk_test',
   title: 'Filament Runout Risk: X1C',
   message: 'AMS 1 Tray 1 has 42g left, print needs 95g.',
   severity: 'urgent',
@@ -39,14 +39,14 @@ describe('normalizeNotificationConfig', () => {
     const { config, error } = normalizeNotificationConfig({
       haPersistent: false,
       haNotifyTargets: ['notify.mobile_app_phone', 'mobile_app_phone', '../evil', 'pushover', ''],
-      webhookUrl: 'https://ntfy.sh/spoolmansync///',
+      webhookUrl: 'https://ntfy.sh/spoolman-kiosk///',
       webhookFormat: 'auto',
     });
     expect(error).toBeUndefined();
     expect(config).toEqual({
       haPersistent: false,
       haNotifyTargets: ['mobile_app_phone', 'pushover'],
-      webhookUrl: 'https://ntfy.sh/spoolmansync',
+      webhookUrl: 'https://ntfy.sh/spoolman-kiosk',
       webhookFormat: 'auto',
     });
   });
@@ -134,7 +134,7 @@ describe('resolveWebhookFormat & buildWebhookRequest', () => {
   });
 
   it('respects explicit ntfy format on self-hosted URLs', () => {
-    const url = 'https://alerts.home.lan/spoolmansync';
+    const url = 'https://alerts.home.lan/spoolman-kiosk';
     expect(resolveWebhookFormat(url, 'auto')).toBe('json');
     expect(resolveWebhookFormat(url, 'ntfy')).toBe('ntfy');
   });
@@ -143,7 +143,7 @@ describe('resolveWebhookFormat & buildWebhookRequest', () => {
     const url = 'https://hooks.example.com/spool';
     const req = buildWebhookRequest(url, 'auto', samplePayload);
     const parsed = JSON.parse(req.body);
-    expect(parsed.source).toBe('spoolmansync');
+    expect(parsed.source).toBe('spoolman-kiosk');
     expect(parsed.category).toBe('runout_warning');
     expect(parsed.severity).toBe('urgent');
     expect(parsed.details).toEqual({ spoolId: 7 });
@@ -183,7 +183,7 @@ describe('dispatchNotification', () => {
     const config: NotificationConfig = {
       haPersistent: true,
       haNotifyTargets: ['mobile_app_pixel', 'mobile_app_ipad'],
-      webhookUrl: 'https://ntfy.sh/spoolmansync',
+      webhookUrl: 'https://ntfy.sh/spoolman-kiosk',
       webhookFormat: 'auto',
     };
 
@@ -299,7 +299,7 @@ describe('dispatchNotification', () => {
       getConfig: async () => ({
         haPersistent: true,
         haNotifyTargets: [],
-        webhookUrl: 'https://ntfy.sh/spoolmansync',
+        webhookUrl: 'https://ntfy.sh/spoolman-kiosk',
         webhookFormat: 'auto',
       }),
       getHAClient: async () => ({ callService } as unknown as HomeAssistantClient),

@@ -3,7 +3,7 @@
  *
  * The HA-facing webhook (`/api/webhook`) is reachable on the LAN (it must be, so
  * phones and HA can POST to it). To prevent arbitrary clients from corrupting
- * inventory, generated HA automations include an `X-SpoolmanSync-Token` header
+ * inventory, generated HA automations include an `X-Spoolman-Kiosk-Token` header
  * carrying this secret, and the webhook rejects requests that don't match.
  *
  * Backward-compatibility: if no secret has been generated yet (e.g. an existing
@@ -19,7 +19,7 @@ export const WEBHOOK_AUTH_ENABLED_KEY = 'webhook_auth_enabled';
 export const WEBHOOK_AUTH_PENDING_KEY = 'webhook_auth_pending';
 export const WEBHOOK_TOKEN_ROTATED_KEY = 'webhook_token_rotated';
 export const USE_HA_SECRETS_KEY = 'use_ha_secrets';
-export const WEBHOOK_TOKEN_HEADER = 'x-spoolmansync-token';
+export const WEBHOOK_TOKEN_HEADER = 'x-spoolman-kiosk-token';
 
 /** Return the stored webhook secret, or null if one has not been generated yet. */
 export async function getWebhookSecret(): Promise<string | null> {

@@ -5,7 +5,7 @@ import {
   generateHAConfig, mergeAutomations,
   detectPackagesConfig, addPackagesDirective, addPackageEntry,
   repairDuplicatePackagesDirective,
-  stripSpoolmanSyncConfig, toPackageFileContent,
+  stripSpoolmanKioskConfig, toPackageFileContent,
   upsertSecretEntry, HA_SECRET_KEY,
   type MissingEntityReport,
 } from '@/lib/ha-config-generator';
@@ -233,7 +233,7 @@ export async function POST(request: NextRequest) {
 
       const currentAutomationIds: string[] = [];
       for (const reg of printerRegistrations) {
-        const automationId = `spoolmansync_update_spool_${reg.prefix}`;
+        const automationId = `spoolman_kiosk_update_spool_${reg.prefix}`;
         currentAutomationIds.push(automationId);
 
         await prisma.automation.upsert({
@@ -253,7 +253,7 @@ export async function POST(request: NextRequest) {
       // Clean up stale automation records for printers no longer present
       const staleRecords = await prisma.automation.findMany({
         where: {
-          haAutomationId: { startsWith: 'spoolmansync_update_spool_' },
+          haAutomationId: { startsWith: 'spoolman_kiosk_update_spool_' },
           NOT: { haAutomationId: { in: currentAutomationIds } },
         },
       });
@@ -265,7 +265,7 @@ export async function POST(request: NextRequest) {
 
       // Also clean up any legacy external-mode-configured records
       await prisma.automation.deleteMany({
-        where: { haAutomationId: 'spoolmansync_external-mode-configured' },
+        where: { haAutomationId: 'spoolman_kiosk_external-mode-configured' },
       });
 
       // The token-carrying automations are now applied — begin enforcing the
@@ -309,7 +309,7 @@ export async function POST(request: NextRequest) {
       const addonPort = process.env.DIRECT_ACCESS_PORT || '3000';
       const internalWebhookUrl = isAddonMode()
         ? `http://127.0.0.1:${addonPort}/api/webhook`
-        : 'http://spoolmansync-app:3000/api/webhook';
+        : 'http://spoolman-kiosk-app:3000/api/webhook';
 
       const useSecrets = typeof body.useSecrets === 'boolean'
         ? (await setUseHaSecrets(body.useSecrets), body.useSecrets)
@@ -385,7 +385,7 @@ export async function POST(request: NextRequest) {
 
         // Step 1: Strip the block versions before packages appended to
         // configuration.yaml, which also held the old usage-tracking helpers.
-        let cleanedConfig = stripSpoolmanSyncConfig(existingConfig);
+        let cleanedConfig = stripSpoolmanKioskConfig(existingConfig);
         if (cleanedConfig !== existingConfig) {
           console.log('Stripped legacy Spoolman Kiosk config block from configuration.yaml');
         }
@@ -407,13 +407,13 @@ export async function POST(request: NextRequest) {
         let packageDirPath: string | null = null;
         if (packagesConfig.style === 'directory') {
           packageDirPath = `${haConfigPath}/${packagesConfig.directoryPath}`;
-          packageFilePath = `${packageDirPath}/spoolmansync.yaml`;
+          packageFilePath = `${packageDirPath}/spoolman_kiosk.yaml`;
         } else if (packagesConfig.style === 'named') {
-          packageFilePath = `${haConfigPath}/spoolmansync_package.yaml`;
+          packageFilePath = `${haConfigPath}/spoolman_kiosk_package.yaml`;
         } else {
           // No packages: create the directory and add the directive
           packageDirPath = `${haConfigPath}/packages`;
-          packageFilePath = `${packageDirPath}/spoolmansync.yaml`;
+          packageFilePath = `${packageDirPath}/spoolman_kiosk.yaml`;
         }
 
         // Step 3: Compute configuration.yaml changes and fail loudly on any
@@ -435,13 +435,13 @@ export async function POST(request: NextRequest) {
           }
           finalConfig = directiveResult.content;
           configModified = true;
-        } else if (packagesConfig.style === 'named' && !packagesConfig.hasSpoolmansync) {
-          // Scenario C: add spoolmansync entry under existing packages block
+        } else if (packagesConfig.style === 'named' && !packagesConfig.hasSpoolmanKiosk) {
+          // Scenario C: add spoolman_kiosk entry under existing packages block
           const withEntry = addPackageEntry(finalConfig, packagesConfig);
           if (withEntry === finalConfig) {
             return NextResponse.json({
               error: 'Cannot configure automatically: configuration.yaml has a packages: block Spoolman Kiosk could not add an entry to. ' +
-                'No configuration files were modified; add "spoolmansync: !include spoolmansync_package.yaml" under your packages: block yourself, ' +
+                'No configuration files were modified; add "spoolman_kiosk: !include spoolman_kiosk_package.yaml" under your packages: block yourself, ' +
                 'or share your configuration.yaml formatting at https://github.com/strenkml/spoolman-kiosk/issues so detection can be improved.',
             }, { status: 400 });
           }
@@ -526,7 +526,7 @@ export async function POST(request: NextRequest) {
         // If the repair moved us out of the broken duplicate state, the old
         // package file under packages/ is orphaned (that directory is no
         // longer referenced). Best-effort cleanup after validation passes.
-        const legacyPackageFile = `${haConfigPath}/packages/spoolmansync.yaml`;
+        const legacyPackageFile = `${haConfigPath}/packages/spoolman_kiosk.yaml`;
         if (repair.repaired && packageFilePath !== legacyPackageFile) {
           try {
             await fs.unlink(legacyPackageFile);
@@ -571,7 +571,7 @@ export async function POST(request: NextRequest) {
           printerTrayIds.push(extSpool.entity_id);
         }
 
-        const automationId = `spoolmansync_update_spool_${prefix}`;
+        const automationId = `spoolman_kiosk_update_spool_${prefix}`;
         currentAutomationIds.push(automationId);
 
         await prisma.automation.upsert({
@@ -591,7 +591,7 @@ export async function POST(request: NextRequest) {
       // Clean up stale automation records for printers no longer present
       const staleRecords = await prisma.automation.findMany({
         where: {
-          haAutomationId: { startsWith: 'spoolmansync_update_spool_' },
+          haAutomationId: { startsWith: 'spoolman_kiosk_update_spool_' },
           NOT: { haAutomationId: { in: currentAutomationIds } },
         },
       });

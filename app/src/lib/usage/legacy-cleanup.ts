@@ -8,10 +8,10 @@
 import type { HAState, HomeAssistantClient } from '@/lib/api/homeassistant';
 
 const LEGACY: Array<[platform: string, uniqueId: RegExp]> = [
-  ['automation', /^spoolmansync_(?:update_spool|tray_change)_\w+$/],
-  ['input_number', /^spoolmansync_\w+_last_tray$/],
-  ['template', /^spoolmansync-.+-(?:filament-usage|active-tray)$/],
-  ['utility_meter', /^spoolmansync-.+-filament-usage-meter/],
+  ['automation', /^spoolman_kiosk_(?:update_spool|tray_change)_\w+$/],
+  ['input_number', /^spoolman_kiosk_\w+_last_tray$/],
+  ['template', /^spoolman-kiosk-.+-(?:filament-usage|active-tray)$/],
+  ['utility_meter', /^spoolman-kiosk-.+-filament-usage-meter/],
 ];
 
 /** Returns the entity ids removed. */

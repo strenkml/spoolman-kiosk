@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SpoolmanTagReader } from '@/lib/api/spoolman';
 import type { RelayTagScan } from '@/lib/spoolman-tag-relay';
 
-const STORAGE_KEY = 'spoolmansync_tag_reader';
+const STORAGE_KEY = 'spoolman_kiosk_tag_reader';
 
 /** '' = disabled, 'any' = listen to all Spoolman readers, otherwise a specific reader_id. */
 export type TagReaderSelection = '' | 'any' | string;

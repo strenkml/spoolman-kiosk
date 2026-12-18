@@ -278,10 +278,10 @@ export async function GET(request?: NextRequest) {
       const automations = await prisma.automation.findMany();
       if (automations.length > 0) {
         // Build a map of printer prefix → configured tray entity_ids
-        // Automation haAutomationId format: spoolmansync_update_spool_{prefix}
+        // Automation haAutomationId format: spoolman_kiosk_update_spool_{prefix}
         const configuredByPrefix = new Map<string, Set<string>>();
         for (const automation of automations) {
-          const prefix = automation.haAutomationId.replace('spoolmansync_update_spool_', '');
+          const prefix = automation.haAutomationId.replace('spoolman_kiosk_update_spool_', '');
           const ids = new Set<string>();
           for (const id of automation.trayId.split(',')) {
             if (id.trim()) ids.add(id.trim());

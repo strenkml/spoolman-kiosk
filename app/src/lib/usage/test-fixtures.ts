@@ -12,7 +12,7 @@ import type { HAPrinter } from '@/lib/api/homeassistant';
 import { normalizeTag, type Spool } from '@/lib/api/spoolman';
 import type { EntityMap } from './entities';
 
-const dbFile = join(mkdtempSync(join(tmpdir(), 'spoolmansync-usage-')), 'test.db');
+const dbFile = join(mkdtempSync(join(tmpdir(), 'spoolman-kiosk-usage-')), 'test.db');
 {
   const db = new Database(dbFile);
   const migrations = join(__dirname, '..', '..', '..', 'prisma', 'migrations');
@@ -22,7 +22,7 @@ const dbFile = join(mkdtempSync(join(tmpdir(), 'spoolmansync-usage-')), 'test.db
   db.close();
 }
 process.env.DATABASE_URL = `file:${dbFile}`;
-const store = (globalThis as { __spoolmansync?: Map<string, unknown> }).__spoolmansync;
+const store = (globalThis as { __spoolmanKiosk?: Map<string, unknown> }).__spoolmanKiosk;
 const prevPrisma = store?.get('prisma') as { $disconnect?: () => Promise<void> } | undefined;
 store?.delete('prisma');
 void prevPrisma?.$disconnect?.().catch(() => {});

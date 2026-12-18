@@ -75,7 +75,7 @@ describe('generateHAConfig — missing current_stage must not break the whole au
     const { automationsYaml } = generateHAConfig([p], 'http://hook');
 
     const parsed = parseYaml(automationsYaml) as Array<{ id: string; actions: Array<Record<string, { current_print_state?: string }>> }>;
-    const trayChange = parsed.find(a => a.id === 'spoolmansync_tray_change_x1c')!;
+    const trayChange = parsed.find(a => a.id === 'spoolman_kiosk_tray_change_x1c')!;
     const restCall = trayChange.actions.find(a => a.data?.current_print_state !== undefined)!;
     // 'unknown' is not an active print state, so runout preservation behaves as
     // it did before the stage entity existed — it never wrongly blocks a clear.
@@ -162,7 +162,7 @@ describe('generateHAConfig — every printer shape produces loadable YAML', () =
 
     expect(cfg.printerCount).toBe(1);
     const automations = parseYaml(cfg.automationsYaml) as Array<{ id: string }>;
-    expect(automations.some(a => a.id === 'spoolmansync_tray_change_x1c')).toBe(true);
+    expect(automations.some(a => a.id === 'spoolman_kiosk_tray_change_x1c')).toBe(true);
     expect(automations.some(a => a.id.includes('dead'))).toBe(false);
   });
 });

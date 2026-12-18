@@ -110,7 +110,7 @@ afterEach(() => {
   vi.clearAllMocks();
   relayMocks.instances.length = 0;
   // Clear shared relay hubs between tests so state never bleeds across cases.
-  const store = (globalThis as { __spoolmansync?: Map<string, unknown> }).__spoolmansync;
+  const store = (globalThis as { __spoolmanKiosk?: Map<string, unknown> }).__spoolmanKiosk;
   const hubs = store?.get('tag-relay-hubs') as Map<string, unknown> | undefined;
   hubs?.clear();
 });
@@ -124,7 +124,7 @@ describe('buildSpoolmanTagScanWsUrl', () => {
   });
 
   it('rejects unsafe or malformed reader IDs including dot path segments', () => {
-    expect(INTERNAL_WEB_READER_ID).toBe('spoolmansync-web');
+    expect(INTERNAL_WEB_READER_ID).toBe('spoolman-kiosk-web');
     expect(isValidTagReaderId('printer-voron_1:a.b')).toBe(true);
     expect(isValidTagReaderId('.')).toBe(false);
     expect(isValidTagReaderId('..')).toBe(false);
@@ -234,7 +234,7 @@ describe('parseSpoolmanTagScanMessage', () => {
 });
 
 describe('GET /api/spools/tag-readers', () => {
-  it('filters out synthetic spoolmansync-web reader while keeping hardware readers', async () => {
+  it('filters out synthetic spoolman-kiosk-web reader while keeping hardware readers', async () => {
     relayMocks.findFirstSpoolman.mockResolvedValue({ url: 'http://spoolman.test' });
     stubSpoolmanVersion('0.27.1', [
       { reader_id: INTERNAL_WEB_READER_ID, name: 'Spoolman Kiosk', last_seen: '2026-12-04T00:00:00Z' },
@@ -333,7 +333,7 @@ describe('GET /api/spools/tag-relay', () => {
     }
 
     expect(ws.terminated).toBe(true);
-    const store = (globalThis as { __spoolmansync?: Map<string, unknown> }).__spoolmansync;
+    const store = (globalThis as { __spoolmanKiosk?: Map<string, unknown> }).__spoolmanKiosk;
     const hubs = store?.get('tag-relay-hubs') as Map<string, unknown> | undefined;
     expect(hubs?.size ?? 0).toBe(0);
     expect(vi.getTimerCount()).toBe(0);

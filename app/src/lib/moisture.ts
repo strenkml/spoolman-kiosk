@@ -37,7 +37,7 @@ export type {
 
 export const MOISTURE_CONFIG_KEY = 'moisture_alert_config';
 export const ACTIVE_HUMIDITY_ALERTS_KEY = 'active_humidity_alerts';
-const HA_HUMIDITY_NOTIFICATION_PREFIX = 'spoolmansync_humidity_';
+const HA_HUMIDITY_NOTIFICATION_PREFIX = 'spoolman_kiosk_humidity_';
 /** Clear hysteresis band (% RH): an active alert stays active until humidity drops to <= limit - 3%. */
 export const HUMIDITY_HYSTERESIS_PERCENT = 3;
 /** Minimum interval between notifications for the same unitKey (6 hours). */

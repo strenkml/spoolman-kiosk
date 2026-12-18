@@ -61,7 +61,7 @@ describe('isCrossSiteApiRequest', () => {
   it('trusts browser Sec-Fetch-Site same-origin and none even when a reverse proxy rewrites Host without X-Forwarded-Host', () => {
     for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
       expect(
-        isCrossSiteApiRequest('/api/settings', method, 'same-origin', 'https://spool.example.com', 'spoolmansync:3000'),
+        isCrossSiteApiRequest('/api/settings', method, 'same-origin', 'https://spool.example.com', 'spoolman-kiosk:3000'),
         `${method} same-origin rewritten host`,
       ).toBe(false);
       expect(

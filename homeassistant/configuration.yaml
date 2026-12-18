@@ -40,7 +40,7 @@ http:
   cors_allowed_origins:
     - http://localhost:3000
     - http://app:3000
-    - http://spoolmansync-app:3000
+    - http://spoolman-kiosk-app:3000
 
 # Enable automations
 automation: !include automations.yaml

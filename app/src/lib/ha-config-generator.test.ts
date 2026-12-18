@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { parse as parseYaml } from 'yaml';
-import { generateHAConfig, mergeAutomations, stripSpoolmanSyncConfig, upsertSecretEntry, addPackagesDirective, HA_SECRET_KEY } from './ha-config-generator';
+import { generateHAConfig, mergeAutomations, stripSpoolmanKioskConfig, upsertSecretEntry, addPackagesDirective, HA_SECRET_KEY } from './ha-config-generator';
 import type { HAPrinter } from './api/homeassistant';
 
 function bambuPrinter(): HAPrinter {
@@ -60,7 +60,7 @@ describe('generateHAConfig — usage is not configured in Home Assistant', () =>
   it('generates only tray-change automations', () => {
     const { automationsYaml } = generateHAConfig([bambuPrinter(), crealityPrinter()], 'http://hook');
     const ids = (parseYaml(automationsYaml) as Automation[]).map(a => a.id);
-    expect(ids).toEqual(['spoolmansync_tray_change_x1c', 'spoolmansync_tray_change_ender']);
+    expect(ids).toEqual(['spoolman_kiosk_tray_change_x1c', 'spoolman_kiosk_tray_change_ender']);
   });
 
   it('declares no usage helpers, meters or sensors', () => {
@@ -73,21 +73,21 @@ describe('generateHAConfig — usage is not configured in Home Assistant', () =>
 });
 
 describe('generateHAConfig — webhook shared secret injection', () => {
-  it('injects the X-SpoolmanSync-Token header into the rest_command when a secret is provided', () => {
+  it('injects the X-Spoolman-Kiosk-Token header into the rest_command when a secret is provided', () => {
     const { configurationAdditions } = generateHAConfig([bambuPrinter()], 'http://hook', 'SECRET123');
     const parsed = parseYaml(configurationAdditions);
-    expect(parsed.rest_command.spoolmansync_tray_change.headers['X-SpoolmanSync-Token']).toBe('SECRET123');
+    expect(parsed.rest_command.spoolman_kiosk_tray_change.headers['X-Spoolman-Kiosk-Token']).toBe('SECRET123');
   });
 
   it('omits the token header entirely when no secret is provided', () => {
     const { configurationAdditions, secretsYaml } = generateHAConfig([bambuPrinter()], 'http://hook');
-    expect(configurationAdditions).not.toContain('X-SpoolmanSync-Token');
+    expect(configurationAdditions).not.toContain('X-Spoolman-Kiosk-Token');
     expect(secretsYaml).toBe('');
   });
 
   it('references the token via !secret and returns a secrets.yaml snippet when useSecrets is enabled (#110)', () => {
     const { configurationAdditions, secretsYaml } = generateHAConfig([bambuPrinter()], 'http://hook', 'SECRET123', { useSecrets: true });
-    expect(configurationAdditions).toContain(`X-SpoolmanSync-Token: !secret ${HA_SECRET_KEY}`);
+    expect(configurationAdditions).toContain(`X-Spoolman-Kiosk-Token: !secret ${HA_SECRET_KEY}`);
     expect(configurationAdditions).not.toContain('SECRET123');
     expect(secretsYaml).toBe(`${HA_SECRET_KEY}: "SECRET123"\n`);
     expect(parseYaml(secretsYaml)).toEqual({ [HA_SECRET_KEY]: 'SECRET123' });
@@ -95,7 +95,7 @@ describe('generateHAConfig — webhook shared secret injection', () => {
 
   it('omits both !secret and secretsYaml when useSecrets is enabled without a secret', () => {
     const { configurationAdditions, secretsYaml } = generateHAConfig([bambuPrinter()], 'http://hook', '', { useSecrets: true });
-    expect(configurationAdditions).not.toContain('X-SpoolmanSync-Token');
+    expect(configurationAdditions).not.toContain('X-Spoolman-Kiosk-Token');
     expect(secretsYaml).toBe('');
   });
 });
@@ -104,81 +104,81 @@ describe('upsertSecretEntry (#110)', () => {
   it('creates a valid secrets.yaml from an empty file', () => {
     const res = upsertSecretEntry('', HA_SECRET_KEY, 'abc123');
     expect(res.conflict).toBeNull();
-    expect(res.content).toBe('spoolmansync_token: "abc123"\n');
-    expect(parseYaml(res.content)).toEqual({ spoolmansync_token: 'abc123' });
+    expect(res.content).toBe('spoolman_kiosk_token: "abc123"\n');
+    expect(parseYaml(res.content)).toEqual({ spoolman_kiosk_token: 'abc123' });
   });
 
   it('appends to an existing secrets.yaml while preserving comments and other keys', () => {
     const existing = '# Home Assistant secrets\nhttp_password: "secret"\n';
     const res = upsertSecretEntry(existing, HA_SECRET_KEY, 'abc123');
     expect(res.conflict).toBeNull();
-    expect(res.content).toBe('# Home Assistant secrets\nhttp_password: "secret"\nspoolmansync_token: "abc123"\n');
-    expect(parseYaml(res.content)).toEqual({ http_password: 'secret', spoolmansync_token: 'abc123' });
+    expect(res.content).toBe('# Home Assistant secrets\nhttp_password: "secret"\nspoolman_kiosk_token: "abc123"\n');
+    expect(parseYaml(res.content)).toEqual({ http_password: 'secret', spoolman_kiosk_token: 'abc123' });
   });
 
-  it('updates an existing spoolmansync_token in place without touching comments or similar keys', () => {
+  it('updates an existing spoolman_kiosk_token in place without touching comments or similar keys', () => {
     const existing = [
-      '# spoolmansync_token: "commented"',
-      'spoolmansync_token_2: "keep"',
-      'spoolmansync_token: oldvalue # inline comment',
+      '# spoolman_kiosk_token: "commented"',
+      'spoolman_kiosk_token_2: "keep"',
+      'spoolman_kiosk_token: oldvalue # inline comment',
       'other: "yes"',
       '',
     ].join('\n');
     const res = upsertSecretEntry(existing, HA_SECRET_KEY, 'newvalue');
     expect(res.conflict).toBeNull();
-    expect(res.content).toContain('# spoolmansync_token: "commented"');
+    expect(res.content).toContain('# spoolman_kiosk_token: "commented"');
     expect(parseYaml(res.content)).toEqual({
-      spoolmansync_token_2: 'keep',
-      spoolmansync_token: 'newvalue',
+      spoolman_kiosk_token_2: 'keep',
+      spoolman_kiosk_token: 'newvalue',
       other: 'yes',
     });
   });
 
   it('preserves UTF-8 BOM and CRLF line endings', () => {
-    const existing = '\uFEFFother: "1"\r\nspoolmansync_token: "old"\r\n';
+    const existing = '\uFEFFother: "1"\r\nspoolman_kiosk_token: "old"\r\n';
     const res = upsertSecretEntry(existing, HA_SECRET_KEY, 'fresh');
     expect(res.conflict).toBeNull();
-    expect(res.content).toBe('\uFEFFother: "1"\r\nspoolmansync_token: "fresh"\r\n');
+    expect(res.content).toBe('\uFEFFother: "1"\r\nspoolman_kiosk_token: "fresh"\r\n');
   });
 
   it('refuses multi-line, duplicate, or non-mapping secrets.yaml files', () => {
-    expect(upsertSecretEntry('spoolmansync_token: >\n  old\n', HA_SECRET_KEY, 'x').conflict).toMatch(/multi-line/);
-    expect(upsertSecretEntry('spoolmansync_token: "a"\nspoolmansync_token: "b"\n', HA_SECRET_KEY, 'x').conflict).toMatch(/multiple/);
+    expect(upsertSecretEntry('spoolman_kiosk_token: >\n  old\n', HA_SECRET_KEY, 'x').conflict).toMatch(/multi-line/);
+    expect(upsertSecretEntry('spoolman_kiosk_token: "a"\nspoolman_kiosk_token: "b"\n', HA_SECRET_KEY, 'x').conflict).toMatch(/multiple/);
     expect(upsertSecretEntry('- item1\n- item2\n', HA_SECRET_KEY, 'x').conflict).toMatch(/mapping/);
   });
 
   it('updates quoted keys in place and ignores keys with extra colon suffixes', () => {
-    const dq = upsertSecretEntry('"spoolmansync_token": "old"\nother: "1"\n', HA_SECRET_KEY, 'new1');
+    const dq = upsertSecretEntry('"spoolman_kiosk_token": "old"\nother: "1"\n', HA_SECRET_KEY, 'new1');
     expect(dq.conflict).toBeNull();
-    expect(parseYaml(dq.content)).toEqual({ spoolmansync_token: 'new1', other: '1' });
+    expect(parseYaml(dq.content)).toEqual({ spoolman_kiosk_token: 'new1', other: '1' });
 
-    const sq = upsertSecretEntry("'spoolmansync_token': 'old'\nother: '1'\n", HA_SECRET_KEY, 'new2');
+    const sq = upsertSecretEntry("'spoolman_kiosk_token': 'old'\nother: '1'\n", HA_SECRET_KEY, 'new2');
     expect(sq.conflict).toBeNull();
-    expect(parseYaml(sq.content)).toEqual({ spoolmansync_token: 'new2', other: '1' });
+    expect(parseYaml(sq.content)).toEqual({ spoolman_kiosk_token: 'new2', other: '1' });
 
-    const colonSuffix = upsertSecretEntry('spoolmansync_token:foo: "keep"\n', HA_SECRET_KEY, 'new3');
+    const colonSuffix = upsertSecretEntry('spoolman_kiosk_token:foo: "keep"\n', HA_SECRET_KEY, 'new3');
     expect(colonSuffix.conflict).toBeNull();
-    expect(parseYaml(colonSuffix.content)).toEqual({ 'spoolmansync_token:foo': 'keep', spoolmansync_token: 'new3' });
+    expect(parseYaml(colonSuffix.content)).toEqual({ 'spoolman_kiosk_token:foo': 'keep', spoolman_kiosk_token: 'new3' });
 
     // Mixed quoted + unquoted duplicate keys are refused.
     expect(
-      upsertSecretEntry('spoolmansync_token: "a"\n"spoolmansync_token": "b"\n', HA_SECRET_KEY, 'x').conflict
+      upsertSecretEntry('spoolman_kiosk_token: "a"\n"spoolman_kiosk_token": "b"\n', HA_SECRET_KEY, 'x').conflict
     ).toMatch(/multiple/);
   });
 
   it('allows leading document-start marker and values containing # or column-0 comments after key', () => {
     const withDocStart = upsertSecretEntry('---\nother: "keep"\n', HA_SECRET_KEY, 'tok');
     expect(withDocStart.conflict).toBeNull();
-    expect(parseYaml(withDocStart.content)).toEqual({ other: 'keep', spoolmansync_token: 'tok' });
+    expect(parseYaml(withDocStart.content)).toEqual({ other: 'keep', spoolman_kiosk_token: 'tok' });
 
-    const withHashInValue = upsertSecretEntry('spoolmansync_token: "abc#def"\n# col-0 comment\nother: "1"\n', HA_SECRET_KEY, 'fresh');
+    const withHashInValue = upsertSecretEntry('spoolman_kiosk_token: "abc#def"\n# col-0 comment\nother: "1"\n', HA_SECRET_KEY, 'fresh');
     expect(withHashInValue.conflict).toBeNull();
     expect(withHashInValue.content).toContain('# col-0 comment');
-    expect(parseYaml(withHashInValue.content)).toEqual({ spoolmansync_token: 'fresh', other: '1' });
+    expect(parseYaml(withHashInValue.content)).toEqual({ spoolman_kiosk_token: 'fresh', other: '1' });
 
-    const withSingleQuotedHash = upsertSecretEntry("spoolmansync_token: 'it''s#ok' # trailing\n", HA_SECRET_KEY, 'fresh2');
+    const withSingleQuotedHash = upsertSecretEntry("spoolman_kiosk_token: 'it''s#ok' # trailing\n", HA_SECRET_KEY, 'fresh2');
     expect(withSingleQuotedHash.conflict).toBeNull();
-    expect(parseYaml(withSingleQuotedHash.content)).toEqual({ spoolmansync_token: 'fresh2' });
+    expect(parseYaml(withSingleQuotedHash.content)).toEqual({ spoolman_kiosk_token: 'fresh2' });
   });
 
   it('refuses YAML document-end markers, multi-doc files, and non-mapping top-level lines', () => {
@@ -203,23 +203,23 @@ describe('upsertSecretEntry (#110)', () => {
 
   it('refuses all block scalar headers, unclosed quotes, and indented continuations including indented # lines', () => {
     for (const bad of [
-      'spoolmansync_token: |\n  old\n',
-      'spoolmansync_token: |-\n  old\n',
-      'spoolmansync_token: |+\n  old\n',
-      'spoolmansync_token: |2\n  old\n',
-      'spoolmansync_token: |-2\n  old\n',
-      'spoolmansync_token: |2-\n  old\n',
-      'spoolmansync_token: >2+\n  old\n',
-      'spoolmansync_token: >+2 # comment\n  old\n',
-      'spoolmansync_token: |2-\n',
-      'spoolmansync_token: "unclosed\n',
-      'spoolmansync_token: "escaped\\"\n',
-      "spoolmansync_token: 'unclosed\n",
-      "spoolmansync_token: 'escaped''\n",
-      'spoolmansync_token: |\n  # hash inside block scalar\nother: "1"\n',
-      'spoolmansync_token:\n  # indented hash line\nother: "1"\n',
-      'spoolmansync_token: "old"\n  # indented comment\nother: "1"\n',
-      'spoolmansync_token:\n# col-0 comment\n  nested: "val"\n',
+      'spoolman_kiosk_token: |\n  old\n',
+      'spoolman_kiosk_token: |-\n  old\n',
+      'spoolman_kiosk_token: |+\n  old\n',
+      'spoolman_kiosk_token: |2\n  old\n',
+      'spoolman_kiosk_token: |-2\n  old\n',
+      'spoolman_kiosk_token: |2-\n  old\n',
+      'spoolman_kiosk_token: >2+\n  old\n',
+      'spoolman_kiosk_token: >+2 # comment\n  old\n',
+      'spoolman_kiosk_token: |2-\n',
+      'spoolman_kiosk_token: "unclosed\n',
+      'spoolman_kiosk_token: "escaped\\"\n',
+      "spoolman_kiosk_token: 'unclosed\n",
+      "spoolman_kiosk_token: 'escaped''\n",
+      'spoolman_kiosk_token: |\n  # hash inside block scalar\nother: "1"\n',
+      'spoolman_kiosk_token:\n  # indented hash line\nother: "1"\n',
+      'spoolman_kiosk_token: "old"\n  # indented comment\nother: "1"\n',
+      'spoolman_kiosk_token:\n# col-0 comment\n  nested: "val"\n',
     ]) {
       const res = upsertSecretEntry(bad, HA_SECRET_KEY, 'x');
       expect(res.conflict, bad).toMatch(/multi-line/);
@@ -239,14 +239,14 @@ describe('generateHAConfig — tray-change automation', () => {
     for (const printer of [bambuPrinter(), crealityPrinter()]) {
       const { automationsYaml } = generateHAConfig([printer], 'http://hook');
       const [automation] = parseYaml(automationsYaml) as Automation[];
-      const rest = automation.actions.find(a => a.action === 'rest_command.spoolmansync_tray_change') as { data: Record<string, string> };
+      const rest = automation.actions.find(a => a.action === 'rest_command.spoolman_kiosk_tray_change') as { data: Record<string, string> };
       expect(rest.data.current_print_state).toContain('states(');
     }
   });
 
   it('encodes every payload value with to_json, so a quote in a filament name stays valid JSON', () => {
     const { configurationAdditions } = generateHAConfig([bambuPrinter()], 'http://hook');
-    const payload = parseYaml(configurationAdditions).rest_command.spoolmansync_tray_change.payload as string;
+    const payload = parseYaml(configurationAdditions).rest_command.spoolman_kiosk_tray_change.payload as string;
     for (const field of ['tray_entity_id', 'tray_uuid', 'name', 'material', 'color', 'current_print_state']) {
       expect(payload).toContain(`"${field}": {{ ${field} | default('') | to_json }}`);
     }
@@ -255,7 +255,7 @@ describe('generateHAConfig — tray-change automation', () => {
   it('never triggers on the synthesized slot of a single-spool printer, which has no entity', () => {
     const cfg = generateHAConfig([singleSpoolPrinter(), bambuPrinter()], 'http://hook');
     expect(cfg.automationsYaml).not.toContain('ke_virtual_external_spool');
-    expect((parseYaml(cfg.automationsYaml) as Automation[]).map(a => a.id)).toEqual(['spoolmansync_tray_change_x1c']);
+    expect((parseYaml(cfg.automationsYaml) as Automation[]).map(a => a.id)).toEqual(['spoolman_kiosk_tray_change_x1c']);
     // It still counts: a spool can be assigned to it and its usage is tracked.
     expect(cfg.printerCount).toBe(2);
   });
@@ -271,13 +271,13 @@ describe('generateHAConfig — tray-change automation', () => {
 /**
  * Creality's `rfid` attribute is a MATERIAL-TYPE code (PLA 00001, PETG 00003,
  * ...) shared by every spool of that material, not a per-spool serial. Sending
- * it as tray_uuid made SpoolmanSync auto-assign whichever spool last carried
+ * it as tray_uuid made Spoolman Kiosk auto-assign whichever spool last carried
  * that code. Bambu's tray_uuid IS a per-spool serial and must keep flowing.
  */
 describe('generateHAConfig — tray_uuid is Bambu-only', () => {
   const restData = (printer: HAPrinter) => {
     const [automation] = parseYaml(generateHAConfig([printer], 'http://hook').automationsYaml) as Automation[];
-    return { automation, data: (automation.actions.find(a => a.action === 'rest_command.spoolmansync_tray_change') as { data: Record<string, string> }).data };
+    return { automation, data: (automation.actions.find(a => a.action === 'rest_command.spoolman_kiosk_tray_change') as { data: Record<string, string> }).data };
   };
 
   it('Creality sends an empty tray_uuid and logs the material code only for diagnostics', () => {
@@ -299,20 +299,20 @@ describe('mergeAutomations', () => {
   it('replaces our automations and keeps the user\'s, including ones written after ours', () => {
     const before = [user('mine_1'), ours.trim(), user('mine_2')].join('\n');
     const ids = (parseYaml(mergeAutomations(before, ours)) as Automation[]).map(a => a.id);
-    expect(ids).toEqual(['mine_1', 'mine_2', 'spoolmansync_tray_change_x1c']);
+    expect(ids).toEqual(['mine_1', 'mine_2', 'spoolman_kiosk_tray_change_x1c']);
   });
 
   it('drops the usage automation older versions generated, and its banner', () => {
-    const legacy = `# =============================================================================\n# SpoolmanSync Automation: Track Spool Usage\n# =============================================================================\n- id: 'spoolmansync_update_spool_x1c'\n  alias: old\n  triggers: []\n  actions: []`;
+    const legacy = `# =============================================================================\n# Spoolman Kiosk Automation: Track Spool Usage\n# =============================================================================\n- id: 'spoolman_kiosk_update_spool_x1c'\n  alias: old\n  triggers: []\n  actions: []`;
     const merged = mergeAutomations(`${user('mine_1')}\n${legacy}`, ours);
     expect(merged).not.toContain('update_spool');
     expect(merged).not.toContain('Track Spool Usage');
-    expect((parseYaml(merged) as Automation[]).map(a => a.id)).toEqual(['mine_1', 'spoolmansync_tray_change_x1c']);
+    expect((parseYaml(merged) as Automation[]).map(a => a.id)).toEqual(['mine_1', 'spoolman_kiosk_tray_change_x1c']);
   });
 
-  it('keeps a user automation whose id merely starts with spoolmansync_', () => {
-    const merged = mergeAutomations(user('spoolmansync_my_own'), ours);
-    expect((parseYaml(merged) as Automation[]).map(a => a.id)).toContain('spoolmansync_my_own');
+  it('keeps a user automation whose id merely starts with spoolman_kiosk_', () => {
+    const merged = mergeAutomations(user('spoolman_kiosk_my_own'), ours);
+    expect((parseYaml(merged) as Automation[]).map(a => a.id)).toContain('spoolman_kiosk_my_own');
   });
 
   it('leaves a valid empty list when nothing is generated', () => {
@@ -321,35 +321,35 @@ describe('mergeAutomations', () => {
   });
 });
 
-describe('stripSpoolmanSyncConfig', () => {
+describe('stripSpoolmanKioskConfig', () => {
   // The block versions before packages appended (embedded mode, older add-ons).
   const legacy = `
 # =============================================================================
-# SpoolmanSync Configuration
+# Spoolman Kiosk Configuration
 # Auto-generated for printer(s): x1c
 # =============================================================================
 
 # Helper to track last active tray per printer
 input_number:
-  spoolmansync_x1c_last_tray:
-    name: "SpoolmanSync x1c Last Tray"
+  spoolman_kiosk_x1c_last_tray:
+    name: "Spoolman Kiosk x1c Last Tray"
     min: -1
     max: 99
     step: 1
 
 # Utility meter to track filament usage per printer
 utility_meter:
-  spoolmansync_x1c_filament_usage_meter:
-    unique_id: spoolmansync-x1c-filament-usage-meter
-    source: sensor.spoolmansync_x1c_filament_usage
+  spoolman_kiosk_x1c_filament_usage_meter:
+    unique_id: spoolman-kiosk-x1c-filament-usage-meter
+    source: sensor.spoolman_kiosk_x1c_filament_usage
     always_available: true
 
-# REST commands to send updates to SpoolmanSync webhook
+# REST commands to send updates to Spoolman Kiosk webhook
 rest_command:
-  spoolmansync_update_spool:
+  spoolman_kiosk_update_spool:
     url: "http://hook"
     method: POST
-  spoolmansync_tray_change:
+  spoolman_kiosk_tray_change:
     url: "http://hook"
     method: POST
 
@@ -357,12 +357,12 @@ rest_command:
 template:
   - sensor:
       # x1c: Calculate filament usage during print
-      - name: "SpoolmanSync x1c Filament Usage"
-        unique_id: spoolmansync-x1c-filament-usage
+      - name: "Spoolman Kiosk x1c Filament Usage"
+        unique_id: spoolman-kiosk-x1c-filament-usage
         state: >
           {{ states('sensor.x1c_print_weight') | float(0) }}
-      - name: "SpoolmanSync x1c Active Tray"
-        unique_id: spoolmansync-x1c-active-tray
+      - name: "Spoolman Kiosk x1c Active Tray"
+        unique_id: spoolman-kiosk-x1c-active-tray
         state: >
           {# Check AMS1 trays #}
           11
@@ -370,23 +370,23 @@ template:
   const base = 'homeassistant:\n  name: Home\n\nfrontend:\n';
 
   it('removes the whole block', () => {
-    expect(stripSpoolmanSyncConfig(base + legacy)).toBe(base);
+    expect(stripSpoolmanKioskConfig(base + legacy)).toBe(base);
   });
 
   it('keeps the user\'s own keys written after it, including ones named like ours', () => {
     const userBlocks = '# My own helpers\ninput_number:\n  bedroom_fan:\n    min: 0\n    max: 3\n\ntemplate:\n  - sensor:\n      - name: Mine\n        unique_id: my-sensor\n        state: "1"\n';
-    const stripped = stripSpoolmanSyncConfig(base + legacy + '\n' + userBlocks);
-    expect(stripped).not.toContain('spoolmansync');
+    const stripped = stripSpoolmanKioskConfig(base + legacy + '\n' + userBlocks);
+    expect(stripped).not.toContain('spoolman_kiosk');
     expect(stripped).toContain(userBlocks.trim());
     expect(parseYaml(stripped)).toMatchObject({ input_number: { bedroom_fan: { max: 3 } } });
   });
 
   it('preserves CRLF line endings', () => {
     const crlf = (base + legacy + 'sensor: []\n').replace(/\n/g, '\r\n');
-    expect(stripSpoolmanSyncConfig(crlf)).toBe((base + '\nsensor: []\n').replace(/\n/g, '\r\n'));
+    expect(stripSpoolmanKioskConfig(crlf)).toBe((base + '\nsensor: []\n').replace(/\n/g, '\r\n'));
   });
 
   it('leaves a config without the block untouched', () => {
-    expect(stripSpoolmanSyncConfig(base)).toBe(base);
+    expect(stripSpoolmanKioskConfig(base)).toBe(base);
   });
 });

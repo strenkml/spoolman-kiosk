@@ -88,7 +88,7 @@ async function post(body: Record<string, unknown>) {
 }
 
 beforeEach(async () => {
-  tmpRoot = mkdtempSync(join(tmpdir(), 'spoolmansync-secrets-'));
+  tmpRoot = mkdtempSync(join(tmpdir(), 'spoolman-kiosk-secrets-'));
   writeFileHook = null;
   await prisma.settings.deleteMany();
   await prisma.automation.deleteMany();
@@ -113,8 +113,8 @@ describe('/api/automations !secret support (#110)', () => {
   it('generates !secret configuration and separate secrets.yaml snippet in external mode', async () => {
     const res = await post({ action: 'discover', webhookUrl: 'http://192.168.1.5:3000/api/webhook', useSecrets: true });
     expect(res.status).toBe(200);
-    expect(res.body.configurationYaml).toContain('X-SpoolmanSync-Token: !secret spoolmansync_token');
-    expect(res.body.secretsYaml).toMatch(/^spoolmansync_token: "[0-9a-f]{64}"\n$/);
+    expect(res.body.configurationYaml).toContain('X-Spoolman-Kiosk-Token: !secret spoolman_kiosk_token');
+    expect(res.body.secretsYaml).toMatch(/^spoolman_kiosk_token: "[0-9a-f]{64}"\n$/);
 
     const status = await (await GET()).json();
     expect(status.useHaSecrets).toBe(true);
@@ -123,7 +123,7 @@ describe('/api/automations !secret support (#110)', () => {
     const literal = await post({ action: 'discover', webhookUrl: 'http://192.168.1.5:3000/api/webhook', useSecrets: false });
     expect(literal.status).toBe(200);
     expect(literal.body.secretsYaml).toBe('');
-    expect(literal.body.configurationYaml).toMatch(/X-SpoolmanSync-Token: "[0-9a-f]{64}"/);
+    expect(literal.body.configurationYaml).toMatch(/X-Spoolman-Kiosk-Token: "[0-9a-f]{64}"/);
   });
 
   it('writes secrets.yaml without creating secrets.yaml.bak and validates config in add-on mode', async () => {
@@ -135,12 +135,12 @@ describe('/api/automations !secret support (#110)', () => {
     expect(res.status).toBe(200);
     expect(checkConfig).toHaveBeenCalledTimes(1);
 
-    const pkg = await realFs.readFile(join(tmpRoot, 'packages', 'spoolmansync.yaml'), 'utf-8');
-    expect(pkg).toContain('X-SpoolmanSync-Token: !secret spoolmansync_token');
+    const pkg = await realFs.readFile(join(tmpRoot, 'packages', 'spoolman_kiosk.yaml'), 'utf-8');
+    expect(pkg).toContain('X-Spoolman-Kiosk-Token: !secret spoolman_kiosk_token');
 
     const secrets = await realFs.readFile(join(tmpRoot, 'secrets.yaml'), 'utf-8');
     expect(secrets).toContain('other_secret: "keep"');
-    expect(secrets).toMatch(/spoolmansync_token: "[0-9a-f]{64}"/);
+    expect(secrets).toMatch(/spoolman_kiosk_token: "[0-9a-f]{64}"/);
 
     // Must never leave a plaintext secrets.yaml.bak outside .gitignore.
     await expect(realFs.access(join(tmpRoot, 'secrets.yaml.bak'))).rejects.toThrow();
@@ -150,27 +150,27 @@ describe('/api/automations !secret support (#110)', () => {
     isAddonMode.mockReturnValue(true);
     await realFs.mkdir(join(tmpRoot, 'packages'), { recursive: true });
     await realFs.writeFile(join(tmpRoot, 'configuration.yaml'), 'homeassistant:\n  packages: !include_dir_named packages\n');
-    await realFs.writeFile(join(tmpRoot, 'packages', 'spoolmansync.yaml'), '# old package\n');
+    await realFs.writeFile(join(tmpRoot, 'packages', 'spoolman_kiosk.yaml'), '# old package\n');
     await realFs.writeFile(join(tmpRoot, 'secrets.yaml'), 'other_secret: "keep"\n');
-    checkConfig.mockResolvedValue({ result: 'invalid', errors: 'Secret spoolmansync_token not defined' });
+    checkConfig.mockResolvedValue({ result: 'invalid', errors: 'Secret spoolman_kiosk_token not defined' });
 
     const res = await post({ action: 'auto-configure', useSecrets: true });
     expect(res.status).toBe(400);
     expect(res.body.error).toContain('Configuration validation failed');
 
     expect(await realFs.readFile(join(tmpRoot, 'secrets.yaml'), 'utf-8')).toBe('other_secret: "keep"\n');
-    expect(await realFs.readFile(join(tmpRoot, 'packages', 'spoolmansync.yaml'), 'utf-8')).toBe('# old package\n');
+    expect(await realFs.readFile(join(tmpRoot, 'packages', 'spoolman_kiosk.yaml'), 'utf-8')).toBe('# old package\n');
   });
 
   it('refuses upfront without modifying files when secrets.yaml has a duplicate key', async () => {
     isAddonMode.mockReturnValue(true);
     await realFs.writeFile(join(tmpRoot, 'configuration.yaml'), 'homeassistant:\n  packages: !include_dir_named packages\n');
-    await realFs.writeFile(join(tmpRoot, 'secrets.yaml'), 'spoolmansync_token: "a"\nspoolmansync_token: "b"\n');
+    await realFs.writeFile(join(tmpRoot, 'secrets.yaml'), 'spoolman_kiosk_token: "a"\nspoolman_kiosk_token: "b"\n');
 
     const res = await post({ action: 'auto-configure', useSecrets: true });
     expect(res.status).toBe(400);
-    expect(res.body.error).toContain('multiple spoolmansync_token');
-    await expect(realFs.access(join(tmpRoot, 'packages', 'spoolmansync.yaml'))).rejects.toThrow();
+    expect(res.body.error).toContain('multiple spoolman_kiosk_token');
+    await expect(realFs.access(join(tmpRoot, 'packages', 'spoolman_kiosk.yaml'))).rejects.toThrow();
   });
 
   it('gates discover action to external mode and rejects invalid/injectable webhookUrl values', async () => {
@@ -210,7 +210,7 @@ describe('/api/automations !secret support (#110)', () => {
 
     expect(await realFs.readFile(join(tmpRoot, 'configuration.yaml'), 'utf-8')).toBe(origConfig);
     expect(await realFs.readFile(join(tmpRoot, 'automations.yaml'), 'utf-8')).toBe(origAutomations);
-    await expect(realFs.access(join(tmpRoot, 'packages', 'spoolmansync.yaml'))).rejects.toThrow();
+    await expect(realFs.access(join(tmpRoot, 'packages', 'spoolman_kiosk.yaml'))).rejects.toThrow();
     await expect(realFs.access(join(tmpRoot, 'secrets.yaml'))).rejects.toThrow();
   });
 
@@ -240,7 +240,7 @@ describe('/api/automations !secret support (#110)', () => {
     // Per-file try/catch ensured the remaining files were still reverted.
     expect(await realFs.readFile(join(tmpRoot, 'automations.yaml'), 'utf-8')).toBe(origAutomations);
     expect(await realFs.readFile(join(tmpRoot, 'secrets.yaml'), 'utf-8')).toBe('other_secret: "keep"\n');
-    await expect(realFs.access(join(tmpRoot, 'packages', 'spoolmansync.yaml'))).rejects.toThrow();
+    await expect(realFs.access(join(tmpRoot, 'packages', 'spoolman_kiosk.yaml'))).rejects.toThrow();
   });
 
   it('rolls back already-mutated files when a subsequent write fails', async () => {
@@ -258,7 +258,7 @@ describe('/api/automations !secret support (#110)', () => {
     const res = await post({ action: 'auto-configure', useSecrets: true });
     expect(res.status).toBe(500);
     expect(await realFs.readFile(join(tmpRoot, 'automations.yaml'), 'utf-8')).toBe(origAutomations);
-    await expect(realFs.access(join(tmpRoot, 'packages', 'spoolmansync.yaml'))).rejects.toThrow();
+    await expect(realFs.access(join(tmpRoot, 'packages', 'spoolman_kiosk.yaml'))).rejects.toThrow();
   });
 
   it('never unlinks a dangling secrets.yaml symlink on rollback (checkConfig failure or write failure)', async () => {
@@ -284,7 +284,7 @@ describe('/api/automations !secret support (#110)', () => {
     expect(res2.status).toBe(500);
     const stat2 = await realFs.lstat(symlinkPath);
     expect(stat2.isSymbolicLink()).toBe(true);
-    await expect(realFs.access(join(tmpRoot, 'packages', 'spoolmansync.yaml'))).rejects.toThrow();
+    await expect(realFs.access(join(tmpRoot, 'packages', 'spoolman_kiosk.yaml'))).rejects.toThrow();
   });
 
   it('refuses split-config conflicts BEFORE writing automations, package, or secrets files', async () => {
@@ -296,9 +296,9 @@ describe('/api/automations !secret support (#110)', () => {
     expect(res.body.error).toContain('Cannot configure automatically');
     expect(res.body.error).not.toMatch(/[—–]/);
 
-    // Neither automations.yaml, nor a package referencing !secret spoolmansync_token, nor secrets.yaml was written.
+    // Neither automations.yaml, nor a package referencing !secret spoolman_kiosk_token, nor secrets.yaml was written.
     await expect(realFs.access(join(tmpRoot, 'automations.yaml'))).rejects.toThrow();
-    await expect(realFs.access(join(tmpRoot, 'packages', 'spoolmansync.yaml'))).rejects.toThrow();
+    await expect(realFs.access(join(tmpRoot, 'packages', 'spoolman_kiosk.yaml'))).rejects.toThrow();
     await expect(realFs.access(join(tmpRoot, 'secrets.yaml'))).rejects.toThrow();
   });
 

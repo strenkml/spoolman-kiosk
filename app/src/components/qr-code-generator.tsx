@@ -46,8 +46,8 @@ import {
 
 type SortBy = 'id' | 'name' | 'material' | 'vendor';
 
-const LABEL_CONFIG_KEY = 'spoolmansync-label-config';
-const PRINTED_SPOOLS_KEY = 'spoolmansync-printed-spools';
+const LABEL_CONFIG_KEY = 'spoolman-kiosk-label-config';
+const PRINTED_SPOOLS_KEY = 'spoolman-kiosk-printed-spools';
 
 function loadLabelConfig(): LabelSheetConfig {
   try {

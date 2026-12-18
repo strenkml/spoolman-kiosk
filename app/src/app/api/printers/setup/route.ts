@@ -245,7 +245,7 @@ export async function DELETE(request: NextRequest) {
           const printer = (await client.discoverPrinters()).find(p => p.entry_id === entryId);
           if (printer) {
             const deleted = await prisma.automation.deleteMany({
-              where: { haAutomationId: `spoolmansync_update_spool_${printer.prefix}` },
+              where: { haAutomationId: `spoolman_kiosk_update_spool_${printer.prefix}` },
             });
             if (deleted.count > 0) {
               console.log(`Cleaned up ${deleted.count} automation record(s) for printer: ${printer.name}`);

@@ -15,14 +15,14 @@
 # Shared app configuration
 x-app-common: &app-common
   image: ghcr.io/strenkml/spoolman-kiosk:latest
-  container_name: spoolmansync-app
+  container_name: spoolman-kiosk-app
   ports:
     - "3000:3000"
   volumes:
     - app-data:/data
   restart: unless-stopped
   networks:
-    - spoolmansync
+    - spoolman-kiosk
 
 services:
   # External Home Assistant mode
@@ -50,19 +50,19 @@ services:
   homeassistant:
     profiles: ["embedded"]
     image: ghcr.io/strenkml/spoolman-kiosk-homeassistant:latest
-    container_name: spoolmansync-homeassistant
+    container_name: spoolman-kiosk-homeassistant
     ports:
       - "8123:8123"
     volumes:
       - homeassistant-data:/config
     restart: unless-stopped
     networks:
-      - spoolmansync
+      - spoolman-kiosk
 
 volumes:
   app-data:
   homeassistant-data:
 
 networks:
-  spoolmansync:
+  spoolman-kiosk:
     driver: bridge

@@ -7,7 +7,7 @@
  * therefore lives on globalThis rather than in module scope.
  */
 export function processGlobal<T>(key: string, create: () => T): T {
-  const store = ((globalThis as { __spoolmansync?: Map<string, unknown> }).__spoolmansync ??= new Map());
+  const store = ((globalThis as { __spoolmanKiosk?: Map<string, unknown> }).__spoolmanKiosk ??= new Map());
   if (!store.has(key)) store.set(key, create());
   return store.get(key) as T;
 }

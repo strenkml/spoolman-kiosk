@@ -74,6 +74,6 @@ RUN chmod a+x /run.sh
 EXPOSE 3000 8099
 
 ENV HOSTNAME="127.0.0.1"
-ENV DATABASE_URL="file:/data/spoolmansync.db"
+ENV DATABASE_URL="file:/data/spoolman-kiosk.db"
 
 CMD ["/run.sh"]

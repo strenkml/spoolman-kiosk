@@ -272,7 +272,7 @@ describe('POST /api/spools/openprinttag, measure, and dried hardening', () => {
         if (url.endsWith('/tag/scan')) {
           return Response.json({
             uid: 'E004010203040506',
-            reader_id: 'spoolmansync-web',
+            reader_id: 'spoolman-kiosk-web',
             matched_spool_id: 9,
             matched_filament_id: null,
             created: true,

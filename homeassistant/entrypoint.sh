@@ -93,7 +93,7 @@ print("update" if b > i else "keep")
         # leftover copy as another integration, and the installed copy is moved
         # aside rather than deleted, so a swap that fails half way can be undone
         # instead of leaving Home Assistant without the integration.
-        local staging="$CONFIG_DIR/.spoolmansync-staging"
+        local staging="$CONFIG_DIR/.spoolman-kiosk-staging"
         rm -rf "$staging" "$dst.ssupdate" 2>/dev/null || true
         mkdir -p "$staging" 2>/dev/null || true
         if cp -r "$src" "$staging/$name" 2>/dev/null && mv "$dst" "$staging/$name.previous" 2>/dev/null; then

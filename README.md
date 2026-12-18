@@ -12,7 +12,7 @@ Spoolman Kiosk is a web app for AMS filament management and [Spoolman](https://g
 
 Works with **Bambu Lab** (X1C, P1S, P2S, A1, H2D, H2C, X2D, H3C, P3C with AMS, AMS 2 Pro, AMS HT, AMS Lite, AMS 3H, AMS 3P) and **Creality** (K1, K2, K2 Plus, Hi, Ender 3 V3 with CFS or external spool). Supports filament from **any brand**. No YAML editing required.
 
-[Install](#installation) · [Features](#features) · [Compare Tools](#how-spoolmansync-compares) · [Screenshots](#screenshots) · [FAQ](#faq)
+[Install](#installation) · [Features](#features) · [Compare Tools](#how-spoolman-kiosk-compares) · [Screenshots](#screenshots) · [FAQ](#faq)
 
 ![Spoolman Kiosk dashboard showing Bambu Lab AMS with live drying controls and Creality CFS side by side, assigning a third-party spool to a Bambu tray](docs/images/hero-demo.gif)
 
@@ -113,7 +113,7 @@ Open `http://localhost:3000` and connect your Home Assistant in **Settings**. Pr
 1. **Connect Spoolman**: Enter your Spoolman URL in **Settings**.
 2. **Add printers**: Click **Add Printer** in add-on or embedded mode. External mode discovers printers automatically.
 3. **Assign spools**: Click any tray on the dashboard and pick a spool from Spoolman.
-4. **Configure tray automations**: Open **Automations** and click **Configure Automations** (one click in add-on/embedded mode; copy YAML once and restart HA in external mode). These handle Bambu RFID auto-matching and clearing empty trays. Usage tracking works without them. You can optionally enable **Reference webhook token from secrets.yaml** on the Automations page to store the webhook token as `!secret spoolmansync_token` in Home Assistant's `secrets.yaml`, and rotate the token at any time with **Regenerate token** in Settings.
+4. **Configure tray automations**: Open **Automations** and click **Configure Automations** (one click in add-on/embedded mode; copy YAML once and restart HA in external mode). These handle Bambu RFID auto-matching and clearing empty trays. Usage tracking works without them. You can optionally enable **Reference webhook token from secrets.yaml** on the Automations page to store the webhook token as `!secret spoolman_kiosk_token` in Home Assistant's `secrets.yaml`, and rotate the token at any time with **Regenerate token** in Settings.
 
 > [!NOTE]
 > **Upgrading from 1.x?** Re-run **Configure Automations** (or replace your external YAML) to remove legacy usage helpers. Legacy usage webhooks are ignored so nothing is deducted twice. Run only one Spoolman Kiosk instance per Home Assistant + Spoolman pair, since every connected instance deducts print usage.
@@ -193,7 +193,7 @@ Run one instance per Home Assistant + Spoolman pair. Every connected instance de
 
 Spoolman Kiosk is a fork of [SpoolmanSync](https://github.com/gibz104/SpoolmanSync) by [gibz104](https://github.com/gibz104). The Home Assistant integration, usage tracking, AMS/CFS handling and most of the app are theirs. If you find this useful, consider supporting the original project on [Ko-fi](https://ko-fi.com/gibz104).
 
-This fork adds spool registration from the kiosk and publishes its own Home Assistant add-on and images. It is not affiliated with or endorsed by the upstream project. Bugs in this fork belong in [this repository's issues](https://github.com/strenkml/spoolman-kiosk/issues), not upstream's. Do not run it alongside upstream SpoolmanSync against the same Home Assistant and Spoolman, because both would deduct print usage.
+This fork adds spool registration from the kiosk and publishes its own Home Assistant add-on and images. It is not affiliated with or endorsed by the upstream project. Bugs in this fork belong in [this repository's issues](https://github.com/strenkml/spoolman-kiosk/issues), not upstream's. Do not run it alongside upstream Spoolman Kiosk against the same Home Assistant and Spoolman, because both would deduct print usage.
 
 Printer integrations come from [ha-bambulab](https://github.com/greghesp/ha-bambulab) and [ha_creality_ws](https://github.com/3dg1luk43/ha_creality_ws); filament inventory is [Spoolman](https://github.com/Donkie/Spoolman).
 

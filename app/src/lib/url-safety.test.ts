@@ -106,7 +106,7 @@ describe('parseWebhookUrl and maskWebhookUrl', () => {
 describe('isPathSegment and pathSegment', () => {
   it('take the IDs Home Assistant and Spoolman use', () => {
     for (const id of ['01JC3Q5Z8YB6V2N8K4M7P9R1ST', 'a3f5c2d1e4b6a7c8d9e0f1a2b3c4d5e6', 'sensor.x1c_00m09d462101575_ams_1_tray_3',
-      'persistent_notification', 'active_tray', 'spoolmansync-tray-change', `sensor.${'a'.repeat(248)}`]) {
+      'persistent_notification', 'active_tray', 'spoolman-kiosk-tray-change', `sensor.${'a'.repeat(248)}`]) {
       expect(isPathSegment(id), id).toBe(true);
     }
   });

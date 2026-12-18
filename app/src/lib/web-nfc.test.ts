@@ -43,7 +43,7 @@ describe('webNfcBlocker', () => {
 
 describe('isSecureUrl', () => {
   it('accepts https:// and this device itself', () => {
-    expect(isSecureUrl('https://spoolmansync.example.com/scan')).toBe(true);
+    expect(isSecureUrl('https://spoolman-kiosk.example.com/scan')).toBe(true);
     expect(isSecureUrl('http://localhost:3000/scan')).toBe(true);
     expect(isSecureUrl('http://127.0.0.1:3000/scan')).toBe(true);
   });

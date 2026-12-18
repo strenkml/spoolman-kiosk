@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Forked and renamed to Spoolman Kiosk. The add-on repository is `strenkml/spoolman-kiosk`, the add-on folder and slug are `spoolman-kiosk-addon`, and images are `ghcr.io/strenkml/spoolman-kiosk`, `-homeassistant` and `-addon`. Images are no longer pushed to Docker Hub.
-- User-facing text says Spoolman Kiosk. Internal identifiers are unchanged so existing data and Home Assistant setups keep working: the `spoolmansync.db` database file, `spoolmansync_*` webhook, secret and automation IDs, and the `X-SpoolmanSync-Token` header.
+- Internal identifiers are renamed too, with no migration from upstream SpoolmanSync: the `spoolman-kiosk.db` database file, `spoolman_kiosk_*` webhook, secret and automation IDs, the `X-Spoolman-Kiosk-Token` header, the generated Home Assistant package (`spoolman_kiosk.yaml`) and container names. The Home Assistant OAuth client ID (`http://spoolmansync`) is unchanged.
 
 ## [2.3.4] - 2026-12-13
 

@@ -48,7 +48,7 @@ export interface RunoutWarning {
 
 export const RUNOUT_CONFIG_KEY = 'runout_guard_config';
 export const ACTIVE_RUNOUT_KEY = 'active_runout_warnings';
-const HA_RUNOUT_NOTIFICATION_PREFIX = 'spoolmansync_runout_';
+const HA_RUNOUT_NOTIFICATION_PREFIX = 'spoolman_kiosk_runout_';
 
 export const DEFAULT_RUNOUT_CONFIG: RunoutGuardConfig = {
   enabled: true,

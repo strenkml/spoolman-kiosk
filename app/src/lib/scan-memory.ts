@@ -3,8 +3,8 @@
  * one next assigns the spool there (#97). Kept in the browser for a few
  * minutes: a later scan is a new errand, not the second half of this one.
  */
-const SPOOL_KEY = 'spoolmansync-scanned-spool';
-const SLOT_KEY = 'spoolmansync-scanned-slot';
+const SPOOL_KEY = 'spoolman-kiosk-scanned-spool';
+const SLOT_KEY = 'spoolman-kiosk-scanned-slot';
 export const PAIR_WINDOW_MS = 10 * 60_000;
 
 function remember(key: string, value: string | number): void {

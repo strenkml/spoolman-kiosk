@@ -3,7 +3,7 @@ import {
   detectPackagesConfig,
   addPackagesDirective,
   repairDuplicatePackagesDirective,
-  SPOOLMANSYNC_PACKAGES_DIRECTIVE,
+  SPOOLMAN_KIOSK_PACKAGES_DIRECTIVE,
 } from './ha-config-generator';
 
 /**
@@ -11,8 +11,8 @@ import {
  * `packages: !include_dir_named integrations` line was invisible to detection
  * (their configuration.yaml was CRLF), so auto-configure inserted a SECOND
  * packages: key under homeassistant:. YAML keeps the last duplicate key, the
- * SpoolmanSync package file was never loaded, and everything reported success
- * while rest_command.spoolmansync_* didn't exist at runtime.
+ * Spoolman Kiosk package file was never loaded, and everything reported success
+ * while rest_command.spoolman_kiosk_* didn't exist at runtime.
  */
 
 const LF_DIRECTORY_CONFIG = [
@@ -79,7 +79,7 @@ describe('detectPackagesConfig', () => {
     expect(detectPackagesConfig(config)).toMatchObject({
       style: 'named',
       entryIndent: '      ',
-      hasSpoolmansync: false,
+      hasSpoolmanKiosk: false,
     });
   });
 
@@ -104,17 +104,17 @@ describe('detectPackagesConfig', () => {
       .toEqual({ style: 'directory', directoryPath: 'integrations' });
   });
 
-  it('detects named style with entries, including an existing spoolmansync entry', () => {
+  it('detects named style with entries, including an existing spoolman_kiosk entry', () => {
     const config = [
       'homeassistant:',
       '  packages:',
       '    pack1: !include pack1.yaml',
-      '    spoolmansync: !include spoolmansync_package.yaml',
+      '    spoolman_kiosk: !include spoolman_kiosk_package.yaml',
       '',
       'automation: !include automations.yaml',
     ].join('\n');
-    expect(detectPackagesConfig(config)).toMatchObject({ style: 'named', hasSpoolmansync: true });
-    expect(detectPackagesConfig(toCRLF(config))).toMatchObject({ style: 'named', hasSpoolmansync: true });
+    expect(detectPackagesConfig(config)).toMatchObject({ style: 'named', hasSpoolmanKiosk: true });
+    expect(detectPackagesConfig(toCRLF(config))).toMatchObject({ style: 'named', hasSpoolmanKiosk: true });
   });
 
   it('treats an empty packages block as none (LF and CRLF)', () => {
@@ -146,14 +146,14 @@ describe('addPackagesDirective', () => {
   it('inserts under an existing bare homeassistant: block', () => {
     const result = addPackagesDirective('default_config:\n\nhomeassistant:\n  name: Home\n');
     expect(result.conflict).toBeNull();
-    expect(result.content).toContain(`homeassistant:\n${SPOOLMANSYNC_PACKAGES_DIRECTIVE}\n  name: Home`);
+    expect(result.content).toContain(`homeassistant:\n${SPOOLMAN_KIOSK_PACKAGES_DIRECTIVE}\n  name: Home`);
   });
 
   it('inserts into a CRLF file without corrupting it', () => {
     const result = addPackagesDirective('default_config:\r\n\r\nhomeassistant:\r\n  name: Home\r\n');
     expect(result.conflict).toBeNull();
     const lines = result.content.split('\n');
-    expect(lines).toContain(SPOOLMANSYNC_PACKAGES_DIRECTIVE);
+    expect(lines).toContain(SPOOLMAN_KIOSK_PACKAGES_DIRECTIVE);
     // Original lines untouched
     expect(lines[0]).toBe('default_config:\r');
   });
@@ -161,7 +161,7 @@ describe('addPackagesDirective', () => {
   it('prepends a homeassistant block when none exists', () => {
     const result = addPackagesDirective('default_config:\n');
     expect(result.conflict).toBeNull();
-    expect(result.content.startsWith(`homeassistant:\n${SPOOLMANSYNC_PACKAGES_DIRECTIVE}\n`)).toBe(true);
+    expect(result.content.startsWith(`homeassistant:\n${SPOOLMAN_KIOSK_PACKAGES_DIRECTIVE}\n`)).toBe(true);
   });
 
   it('REFUSES when a packages: key already exists (the issue #73 guard)', () => {
@@ -192,7 +192,7 @@ describe('addPackagesDirective', () => {
   it('a homeassistant: line with only a trailing comment is not scalar-valued', () => {
     const result = addPackagesDirective('homeassistant:  # core settings\n  name: Home\n');
     expect(result.conflict).toBeNull();
-    expect(result.content).toContain(SPOOLMANSYNC_PACKAGES_DIRECTIVE);
+    expect(result.content).toContain(SPOOLMAN_KIOSK_PACKAGES_DIRECTIVE);
   });
 });
 
@@ -200,16 +200,16 @@ describe('repairDuplicatePackagesDirective', () => {
   /** The exact broken state issue #73 produced: our line first, user's last. */
   const BROKEN = [
     'homeassistant:',
-    SPOOLMANSYNC_PACKAGES_DIRECTIVE,
+    SPOOLMAN_KIOSK_PACKAGES_DIRECTIVE,
     '  packages: !include_dir_named integrations',
     '',
     'automation: !include automations.yaml',
   ].join('\n');
 
-  it('removes only the SpoolmanSync directive from the duplicate state', () => {
+  it('removes only the Spoolman Kiosk directive from the duplicate state', () => {
     const result = repairDuplicatePackagesDirective(BROKEN);
     expect(result.repaired).toBe(true);
-    expect(result.content).not.toContain(SPOOLMANSYNC_PACKAGES_DIRECTIVE);
+    expect(result.content).not.toContain(SPOOLMAN_KIOSK_PACKAGES_DIRECTIVE);
     expect(result.content).toContain('  packages: !include_dir_named integrations');
     // And the repaired config now detects the user's directory
     expect(detectPackagesConfig(result.content)).toEqual({ style: 'directory', directoryPath: 'integrations' });
@@ -218,13 +218,13 @@ describe('repairDuplicatePackagesDirective', () => {
   it('repairs when the user line carries a \\r (CRLF file our LF line was spliced into)', () => {
     const mixed = [
       'homeassistant:\r',
-      SPOOLMANSYNC_PACKAGES_DIRECTIVE, // ours was inserted LF-only
+      SPOOLMAN_KIOSK_PACKAGES_DIRECTIVE, // ours was inserted LF-only
       '  packages: !include_dir_named integrations\r',
       '\r',
     ].join('\n');
     const result = repairDuplicatePackagesDirective(mixed);
     expect(result.repaired).toBe(true);
-    expect(result.content).not.toContain(SPOOLMANSYNC_PACKAGES_DIRECTIVE + '\n');
+    expect(result.content).not.toContain(SPOOLMAN_KIOSK_PACKAGES_DIRECTIVE + '\n');
     expect(result.content).toContain('integrations');
   });
 
@@ -234,8 +234,8 @@ describe('repairDuplicatePackagesDirective', () => {
     expect(result.content).toBe(LF_DIRECTORY_CONFIG);
   });
 
-  it('never touches a lone SpoolmanSync directive (legitimate install)', () => {
-    const config = `homeassistant:\n${SPOOLMANSYNC_PACKAGES_DIRECTIVE}\n  name: Home\n`;
+  it('never touches a lone Spoolman Kiosk directive (legitimate install)', () => {
+    const config = `homeassistant:\n${SPOOLMAN_KIOSK_PACKAGES_DIRECTIVE}\n  name: Home\n`;
     const result = repairDuplicatePackagesDirective(config);
     expect(result.repaired).toBe(false);
     expect(result.content).toBe(config);
@@ -244,20 +244,20 @@ describe('repairDuplicatePackagesDirective', () => {
   it('removes multiple copies of our directive if repeated runs stacked them', () => {
     const config = [
       'homeassistant:',
-      SPOOLMANSYNC_PACKAGES_DIRECTIVE,
-      SPOOLMANSYNC_PACKAGES_DIRECTIVE,
+      SPOOLMAN_KIOSK_PACKAGES_DIRECTIVE,
+      SPOOLMAN_KIOSK_PACKAGES_DIRECTIVE,
       '  packages: !include_dir_named integrations',
     ].join('\n');
     const result = repairDuplicatePackagesDirective(config);
     expect(result.repaired).toBe(true);
-    expect(result.content).not.toContain(SPOOLMANSYNC_PACKAGES_DIRECTIVE);
+    expect(result.content).not.toContain(SPOOLMAN_KIOSK_PACKAGES_DIRECTIVE);
     expect(result.content).toContain('integrations');
   });
 
   it('ignores packages lines outside the homeassistant block', () => {
     const config = [
       'homeassistant:',
-      SPOOLMANSYNC_PACKAGES_DIRECTIVE,
+      SPOOLMAN_KIOSK_PACKAGES_DIRECTIVE,
       '',
       'some_integration:',
       '  packages: whatever',

@@ -4,15 +4,15 @@ import { removeLegacyEntities } from './legacy-cleanup';
 
 /** Registry rows as HA lists them, measured against a real instance. */
 const registry = [
-  { entity_id: 'automation.spoolmansync_update_spool_x1c', platform: 'automation', unique_id: 'spoolmansync_update_spool_x1c' },
-  { entity_id: 'automation.spoolmansync_tray_change_x1c', platform: 'automation', unique_id: 'spoolmansync_tray_change_x1c' },
-  { entity_id: 'input_number.spoolmansync_x1c_last_tray', platform: 'input_number', unique_id: 'spoolmansync_x1c_last_tray' },
-  { entity_id: 'sensor.spoolmansync_x1c_filament_usage', platform: 'template', unique_id: 'spoolmansync-x1c-filament-usage' },
-  { entity_id: 'sensor.spoolmansync_x1c_active_tray', platform: 'template', unique_id: 'spoolmansync-x1c-active-tray' },
-  { entity_id: 'sensor.spoolmansync_x1c_filament_usage_meter', platform: 'utility_meter', unique_id: 'spoolmansync-x1c-filament-usage-meter_single_tariff' },
+  { entity_id: 'automation.spoolman_kiosk_update_spool_x1c', platform: 'automation', unique_id: 'spoolman_kiosk_update_spool_x1c' },
+  { entity_id: 'automation.spoolman_kiosk_tray_change_x1c', platform: 'automation', unique_id: 'spoolman_kiosk_tray_change_x1c' },
+  { entity_id: 'input_number.spoolman_kiosk_x1c_last_tray', platform: 'input_number', unique_id: 'spoolman_kiosk_x1c_last_tray' },
+  { entity_id: 'sensor.spoolman_kiosk_x1c_filament_usage', platform: 'template', unique_id: 'spoolman-kiosk-x1c-filament-usage' },
+  { entity_id: 'sensor.spoolman_kiosk_x1c_active_tray', platform: 'template', unique_id: 'spoolman-kiosk-x1c-active-tray' },
+  { entity_id: 'sensor.spoolman_kiosk_x1c_filament_usage_meter', platform: 'utility_meter', unique_id: 'spoolman-kiosk-x1c-filament-usage-meter_single_tariff' },
   // The user's own, named after us.
-  { entity_id: 'sensor.spoolmansync_my_dashboard_total', platform: 'template', unique_id: 'my-dashboard-total' },
-  { entity_id: 'automation.spoolmansync_notify_me', platform: 'automation', unique_id: 'spoolmansync_notify_me' },
+  { entity_id: 'sensor.spoolman_kiosk_my_dashboard_total', platform: 'template', unique_id: 'my-dashboard-total' },
+  { entity_id: 'automation.spoolman_kiosk_notify_me', platform: 'automation', unique_id: 'spoolman_kiosk_notify_me' },
 ];
 
 function fakeHA(restored: string[], missing: string[] = []) {
@@ -64,23 +64,23 @@ describe('removeLegacyEntities', () => {
   });
 
   it('never removes the user\'s own entities, even orphaned ones named after Spoolman Kiosk', async () => {
-    const { ha, wasGlobalGetStatesCalled } = fakeHA(['sensor.spoolmansync_my_dashboard_total', 'automation.spoolmansync_notify_me']);
+    const { ha, wasGlobalGetStatesCalled } = fakeHA(['sensor.spoolman_kiosk_my_dashboard_total', 'automation.spoolman_kiosk_notify_me']);
     expect(await removeLegacyEntities(ha)).toEqual([]);
     expect(wasGlobalGetStatesCalled()).toBe(false);
   });
 
   it('handles mixed live, restored, and 404-missing legacy candidates cleanly via getStatesForEntities', async () => {
     const { ha, removed, queriedIds, wasGlobalGetStatesCalled } = fakeHA(
-      ['automation.spoolmansync_update_spool_x1c', 'sensor.spoolmansync_x1c_filament_usage'],
-      ['input_number.spoolmansync_x1c_last_tray']
+      ['automation.spoolman_kiosk_update_spool_x1c', 'sensor.spoolman_kiosk_x1c_filament_usage'],
+      ['input_number.spoolman_kiosk_x1c_last_tray']
     );
     const result = await removeLegacyEntities(ha);
     expect(wasGlobalGetStatesCalled()).toBe(false);
     expect(queriedIds).toEqual(registry.slice(0, 6).map(r => r.entity_id));
-    // Live automation.spoolmansync_tray_change_x1c and 404-missing helper are untouched
+    // Live automation.spoolman_kiosk_tray_change_x1c and 404-missing helper are untouched
     expect(result).toEqual([
-      'automation.spoolmansync_update_spool_x1c',
-      'sensor.spoolmansync_x1c_filament_usage',
+      'automation.spoolman_kiosk_update_spool_x1c',
+      'sensor.spoolman_kiosk_x1c_filament_usage',
     ]);
     expect(removed).toEqual(result);
   });
