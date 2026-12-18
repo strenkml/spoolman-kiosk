@@ -36,6 +36,7 @@ export interface Spool {
   used_weight: number;
   initial_weight: number;
   spool_weight?: number;
+  price?: number;
   registered: string;
   first_used?: string;
   last_used?: string;
@@ -52,6 +53,34 @@ export interface SpoolTag {
   /** Upper-case hex, no separators. */
   uid: string;
   format?: string | null;
+}
+
+/** A filament in SpoolmanDB, Spoolman's external catalog (/external/filament). */
+export interface ExternalFilament {
+  id: string;
+  manufacturer: string;
+  name: string;
+  material: string;
+  density: number;
+  weight: number;
+  spool_weight?: number | null;
+  diameter: number;
+  color_hex?: string | null;
+  color_hexes?: string[] | null;
+  multi_color_direction?: 'coaxial' | 'longitudinal' | null;
+  extruder_temp?: number | null;
+  bed_temp?: number | null;
+}
+
+/** What Spoolman's POST /spool takes (only what this app sets). */
+export interface CreateSpoolBody {
+  filament_id: number;
+  initial_weight?: number;
+  spool_weight?: number;
+  price?: number;
+  location?: string;
+  lot_nr?: string;
+  comment?: string;
 }
 
 export interface SpoolmanTagReader {
@@ -812,6 +841,64 @@ export class SpoolmanClient {
     if (!target) throw new Error(`"${uid}" is not a tag UID`);
     const response = await this.request(`/spool/${id}/tag/${target}`, { method: 'DELETE' });
     if (!response.ok) throw await apiError(response);
+  }
+
+  /** Create a spool. Without a weight Spoolman assumes it is full. */
+  async createSpool(body: CreateSpoolBody): Promise<Spool> {
+    positiveId(body.filament_id, 'filament ID');
+    return this.fetch('/spool', { method: 'POST', body: JSON.stringify(body) });
+  }
+
+  /** Delete a spool. Only for undoing a spool this app just created. */
+  async deleteSpool(id: number): Promise<void> {
+    const response = await this.request(`/spool/${positiveId(id, 'spool ID')}`, { method: 'DELETE' });
+    if (!response.ok) throw await apiError(response);
+  }
+
+  /** Search SpoolmanDB by manufacturer, name and material. */
+  async searchExternalFilaments(query: string, limit = 20): Promise<ExternalFilament[]> {
+    const params = new URLSearchParams({ query, limit: String(limit) });
+    return this.fetch(`/external/filament/search?${params}`);
+  }
+
+  /** The filament that was imported from this SpoolmanDB entry, if any. */
+  async findFilamentByExternalId(externalId: string): Promise<Filament | null> {
+    const list: Filament[] = await this.fetch(`/filament?${new URLSearchParams({ external_id: externalId })}`);
+    return list[0] ?? null;
+  }
+
+  /** The vendor imported under this SpoolmanDB manufacturer name, created if missing. */
+  async getOrCreateVendorByExternalId(externalId: string): Promise<Vendor> {
+    const list: Vendor[] = await this.fetch(`/vendor?${new URLSearchParams({ external_id: externalId })}`);
+    if (list[0]) return list[0];
+    return this.fetch('/vendor', {
+      method: 'POST',
+      body: JSON.stringify({ name: externalId, external_id: externalId }),
+    });
+  }
+
+  /** Import a SpoolmanDB filament the way Spoolman's own UI does. */
+  async createFilamentFromExternal(ext: ExternalFilament): Promise<Filament> {
+    const vendor = await this.getOrCreateVendorByExternalId(ext.manufacturer);
+    const multi = !ext.color_hex && ext.color_hexes && ext.color_hexes.length > 0;
+    return this.fetch('/filament', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: ext.name,
+        material: ext.material,
+        vendor_id: vendor.id,
+        density: ext.density,
+        diameter: ext.diameter,
+        weight: ext.weight,
+        spool_weight: ext.spool_weight || undefined,
+        color_hex: ext.color_hex || undefined,
+        multi_color_hexes: multi ? ext.color_hexes!.join(',') : undefined,
+        multi_color_direction: multi ? ext.multi_color_direction ?? undefined : undefined,
+        settings_extruder_temp: ext.extruder_temp || undefined,
+        settings_bed_temp: ext.bed_temp || undefined,
+        external_id: ext.id,
+      }),
+    });
   }
 
   /**

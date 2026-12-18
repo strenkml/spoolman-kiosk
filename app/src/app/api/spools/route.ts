@@ -30,7 +30,7 @@ async function findTray(trayId: string): Promise<{ tray: HATray; printer: HAPrin
   return null;
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
     const spoolmanConnection = await prisma.spoolmanConnection.findFirst();
 
@@ -39,12 +39,11 @@ export async function GET() {
     }
 
     const client = new SpoolmanClient(spoolmanConnection.url);
-    const spools = await client.getSpools();
+    // ?includeArchived=1 is for picking a spool to copy: archived spools are often the ones worth cloning.
+    const includeArchived = request.nextUrl.searchParams.get('includeArchived') === '1';
+    const spools = await client.getSpools(includeArchived);
 
-    // Filter out archived spools
-    const activeSpools = spools.filter(s => !s.archived);
-
-    return NextResponse.json({ spools: activeSpools });
+    return NextResponse.json({ spools: includeArchived ? spools : spools.filter(s => !s.archived) });
   } catch (error) {
     console.error('Error fetching spools:', error);
     return NextResponse.json({ error: 'Failed to fetch spools' }, { status: 500 });

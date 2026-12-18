@@ -11,13 +11,20 @@ import { SpoolColorSwatch } from '@/components/spool-color-swatch';
 import type { Spool } from '@/lib/api/spoolman';
 import { isKioskMode, enableKioskMode, disableKioskMode } from '@/lib/kiosk';
 import { formatDecodedTagSummary } from '@/lib/openprinttag';
-import { scanTargetPath } from '@/lib/scan-codes';
+import { normalizeTagUid, scanTargetPath } from '@/lib/scan-codes';
+import { KioskRegisterSpool } from '@/components/kiosk-register-spool';
 import { lookUpScanCode, scanOpenPrintTag } from '@/lib/scan-client';
 import type { RelayTagScan } from '@/lib/spoolman-tag-relay';
 import { useSpoolmanTagRelay } from '@/lib/use-spoolman-tag-relay';
 
 const RELAY_DEDUPE_WINDOW_MS = 1500;
 const noopSubscribe = () => () => {};
+
+/** A UID to register: NFC UIDs are 4, 7 or 10 bytes, so a short typed number is a mistyped spool ID, not a tag. */
+function registrableUid(code: string): string {
+  const uid = normalizeTagUid(code);
+  return uid.length >= 8 ? uid : '';
+}
 
 export default function KioskPage() {
   const router = useRouter();
@@ -29,6 +36,7 @@ export default function KioskPage() {
   const [notFound, setNotFound] = useState<string | null>(null);
   const [filamentPick, setFilamentPick] = useState<{ id: number; name?: string; spools: Spool[] } | null>(null);
   const [pendingOpenPrintTag, setPendingOpenPrintTag] = useState<RelayTagScan | null>(null);
+  const [registerUid, setRegisterUid] = useState<string | null>(null);
   const [creatingFromTag, setCreatingFromTag] = useState(false);
   const [createTagError, setCreateTagError] = useState<string | null>(null);
   const [prevPathname, setPrevPathname] = useState(pathname);
@@ -140,6 +148,7 @@ export default function KioskPage() {
     setNotFound(null);
     setFilamentPick(null);
     setPendingOpenPrintTag(null);
+    setRegisterUid(null);
     setCreateTagError(null);
 
     if (scan.matchedSpoolId) {
@@ -154,6 +163,11 @@ export default function KioskPage() {
     }
     if (scan.decoded && scan.payloadB64 && scan.decoded.material_class === 'FFF') {
       setPendingOpenPrintTag(scan);
+      return;
+    }
+    const unknownUid = registrableUid(scan.uid);
+    if (unknownUid) {
+      setRegisterUid(unknownUid);
       return;
     }
     setNotFound(`Tag ${scan.uid} is not linked to a spool in Spoolman yet.`);
@@ -175,7 +189,7 @@ export default function KioskPage() {
   // screen mounts or returns from a modal choice, and when the window regains
   // focus, without polling or stealing focus from controls or hardware relays.
   useEffect(() => {
-    if (!enabled || filamentPick || pendingOpenPrintTag || relay.selection) return;
+    if (!enabled || filamentPick || pendingOpenPrintTag || registerUid || relay.selection) return;
     focusScanInput();
     const handleWindowFocus = () => {
       if (document.visibilityState === 'hidden') return;
@@ -187,7 +201,7 @@ export default function KioskPage() {
       window.removeEventListener('focus', handleWindowFocus);
       document.removeEventListener('visibilitychange', handleWindowFocus);
     };
-  }, [enabled, filamentPick, pendingOpenPrintTag, relay.selection, focusScanInput]);
+  }, [enabled, filamentPick, pendingOpenPrintTag, registerUid, relay.selection, focusScanInput]);
 
   const handleEnable = () => {
     enableKioskMode();
@@ -241,6 +255,7 @@ export default function KioskPage() {
       setNotFound(null);
       setFilamentPick(null);
       setPendingOpenPrintTag(null);
+      setRegisterUid(null);
       setCreateTagError(null);
       cancelFilamentLoad();
       const scanSeq = ++scanSeqRef.current;
@@ -251,7 +266,10 @@ export default function KioskPage() {
       try {
         const target = await lookUpScanCode(code);
         if (!mountedRef.current || scanSeq !== scanSeqRef.current) return;
-        if (!target) {
+        const unknownUid = registrableUid(code);
+        if (!target && unknownUid) {
+          setRegisterUid(unknownUid);
+        } else if (!target) {
           setNotFound(`No spool found for ${code}`);
           if (!relay.selection) inputRef.current?.focus();
         } else if (target.kind === 'filament') {
@@ -376,6 +394,21 @@ export default function KioskPage() {
           </CardContent>
         </Card>
       </div>
+    );
+  }
+
+  // Unknown tag: register a new spool for it
+  if (registerUid) {
+    return (
+      <KioskRegisterSpool
+        uid={registerUid}
+        onCancel={() => setRegisterUid(null)}
+        onCreated={(spoolId) => {
+          creatingFromTagRef.current = true;
+          armNavigationResetFallback();
+          router.push(`/scan/spool/${spoolId}`);
+        }}
+      />
     );
   }
 
@@ -506,7 +539,7 @@ export default function KioskPage() {
           </p>
         )}
         <p className="text-[clamp(0.625rem,2vw,0.75rem)] text-muted-foreground/50 mt-[clamp(0.5rem,2vw,1rem)] text-center">
-          Or type a spool ID and press Enter
+          Or type a spool ID and press Enter. An unregistered tag opens the new spool form.
         </p>
         {readerPicker && (
           <div className="w-full mt-6 pt-4 border-t border-border/60">

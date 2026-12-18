@@ -1,0 +1,259 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import { Loader2, PlusCircle, ArrowLeft } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { SpoolColorSwatch } from '@/components/spool-color-swatch';
+import { SpoolPickList } from '@/components/spool-pick-list';
+import type { ExternalFilament, Filament, Spool } from '@/lib/api/spoolman';
+import type { RegisterSource } from '@/lib/register-spool';
+
+type Picked =
+  | { kind: 'clone'; spool: Spool }
+  | { kind: 'external'; filament: ExternalFilament };
+
+/** The newest spool of each filament, so the clone list is one row per kind of filament. */
+export function newestSpoolPerFilament(spools: Spool[]): Spool[] {
+  const byFilament = new Map<number, Spool>();
+  for (const s of spools) {
+    const prev = byFilament.get(s.filament.id);
+    if (!prev || s.id > prev.id) byFilament.set(s.filament.id, s);
+  }
+  return [...byFilament.values()].sort((a, b) => b.id - a.id);
+}
+
+const swatchOf = (f: ExternalFilament) => ({
+  color_hex: f.color_hex ?? null,
+  multi_color_hexes: f.color_hexes?.join(',') ?? null,
+  multi_color_direction: f.multi_color_direction ?? null,
+}) as unknown as Filament;
+
+const toNumber = (v: string) => (v.trim() === '' ? undefined : Number(v));
+
+/**
+ * Kiosk panel for a tag Spoolman does not know yet: pick a spool to copy or a
+ * SpoolmanDB filament, adjust the details, and create the spool with the tag
+ * linked to it.
+ */
+export function KioskRegisterSpool({ uid, onCancel, onCreated }: {
+  uid: string;
+  onCancel: () => void;
+  onCreated: (spoolId: number) => void;
+}) {
+  const [spools, setSpools] = useState<Spool[] | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<{ q: string; list: ExternalFilament[] } | null>(null);
+  const [picked, setPicked] = useState<Picked | null>(null);
+  const [form, setForm] = useState({ initial_weight: '', spool_weight: '', price: '', location: '', lot_nr: '', comment: '' });
+  const [locations, setLocations] = useState<string[]>([]);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/spools?includeArchived=1', { signal: controller.signal })
+      .then(r => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then(d => setSpools(d.spools as Spool[]))
+      .catch(err => { if (!controller.signal.aborted) { setLoadError('Could not load spools'); console.warn(err); } });
+    fetch('/api/spoolman/locations', { signal: controller.signal })
+      .then(r => (r.ok ? r.json() : { locations: [] }))
+      .then(d => setLocations(d.locations ?? []))
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
+
+  // Debounced SpoolmanDB search. Results carry the query they answer, so
+  // "searching" is derived: a query of 2+ characters without its answer yet.
+  useEffect(() => {
+    const q = query.trim();
+    if (q.length < 2) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      fetch(`/api/spoolman/external-filaments?q=${encodeURIComponent(q)}`, { signal: controller.signal })
+        .then(r => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+        .then(d => setResults({ q, list: d.filaments as ExternalFilament[] }))
+        .catch(() => { if (!controller.signal.aborted) setResults({ q, list: [] }); });
+    }, 300);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [query]);
+
+  const trimmedQuery = query.trim();
+  const searchActive = trimmedQuery.length >= 2;
+  const searching = searchActive && results?.q !== trimmedQuery;
+  const shownResults = searchActive && results?.q === trimmedQuery ? results.list : null;
+
+  const cloneList = useMemo(() => (spools ? newestSpoolPerFilament(spools) : []), [spools]);
+
+  const pick = (p: Picked) => {
+    setError(null);
+    setPicked(p);
+    if (p.kind === 'clone') {
+      const s = p.spool;
+      setForm({
+        initial_weight: String(s.initial_weight ?? s.filament.weight ?? ''),
+        spool_weight: String(s.spool_weight ?? s.filament.spool_weight ?? ''),
+        price: s.price !== undefined ? String(s.price) : '',
+        location: s.location ?? '',
+        lot_nr: '',
+        comment: '',
+      });
+    } else {
+      setForm({ initial_weight: String(p.filament.weight), spool_weight: p.filament.spool_weight ? String(p.filament.spool_weight) : '', price: '', location: '', lot_nr: '', comment: '' });
+    }
+  };
+
+  const submit = async () => {
+    if (!picked || submitting) return;
+    const source: RegisterSource = picked.kind === 'clone'
+      ? { kind: 'clone', spoolId: picked.spool.id }
+      : { kind: 'external', filament: picked.filament };
+    setSubmitting(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/spools/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          uid,
+          source,
+          overrides: {
+            initial_weight: toNumber(form.initial_weight),
+            spool_weight: toNumber(form.spool_weight),
+            price: toNumber(form.price),
+            location: form.location,
+            lot_nr: form.lot_nr,
+            comment: form.comment,
+          },
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      onCreated(data.spoolId as number);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not register the spool');
+      setSubmitting(false);
+    }
+  };
+
+  const field = (key: keyof typeof form, label: string, opts: { numeric?: boolean; list?: string } = {}) => (
+    <div className="space-y-1">
+      <Label htmlFor={`reg-${key}`}>{label}</Label>
+      <Input
+        id={`reg-${key}`}
+        value={form[key]}
+        inputMode={opts.numeric ? 'decimal' : undefined}
+        list={opts.list}
+        onChange={e => setForm(f => ({ ...f, [key]: e.target.value }))}
+        className="h-11"
+      />
+    </div>
+  );
+
+  const header = (
+    <div className="text-center">
+      <h1 className="text-xl font-bold">New spool</h1>
+      <p className="text-sm text-muted-foreground mt-1">
+        Tag <span className="font-mono">{uid}</span> is not registered yet
+      </p>
+    </div>
+  );
+
+  if (picked) {
+    const title = picked.kind === 'clone'
+      ? `${picked.spool.filament.vendor?.name ? `${picked.spool.filament.vendor.name} ` : ''}${picked.spool.filament.name || picked.spool.filament.material}`
+      : `${picked.filament.manufacturer} ${picked.filament.name}`;
+    return (
+      <div className="min-h-screen bg-background flex flex-col items-center justify-center p-[clamp(1rem,4vw,2rem)]">
+        <div className="w-full max-w-md space-y-4">
+          {header}
+          <div className="flex items-center gap-3 rounded-lg border p-3">
+            <SpoolColorSwatch filament={picked.kind === 'clone' ? picked.spool.filament : swatchOf(picked.filament)} size="h-8 w-8" />
+            <div className="min-w-0">
+              <p className="font-medium truncate">{title}</p>
+              <p className="text-xs text-muted-foreground">
+                {picked.kind === 'clone' ? `Copy of spool #${picked.spool.id}` : 'From SpoolmanDB'}
+                {' • '}{picked.kind === 'clone' ? picked.spool.filament.material : picked.filament.material}
+              </p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            {field('initial_weight', 'Net weight (g)', { numeric: true })}
+            {field('spool_weight', 'Empty spool (g)', { numeric: true })}
+            {field('price', 'Price', { numeric: true })}
+            {field('location', 'Location', { list: 'reg-locations' })}
+            {field('lot_nr', 'Lot nr')}
+            {field('comment', 'Comment')}
+          </div>
+          <datalist id="reg-locations">
+            {locations.map(l => <option key={l} value={l} />)}
+          </datalist>
+          {error && <p className="text-sm text-destructive text-center">{error}</p>}
+          <Button size="lg" className="w-full" onClick={submit} disabled={submitting}>
+            {submitting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <PlusCircle className="h-4 w-4 mr-2" />}
+            Create and assign
+          </Button>
+          <Button variant="ghost" className="w-full" onClick={() => setPicked(null)} disabled={submitting}>
+            <ArrowLeft className="h-4 w-4 mr-2" />
+            Back
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-[clamp(1rem,4vw,2rem)]">
+      <div className="w-full max-w-md space-y-4">
+        {header}
+        <Tabs defaultValue="clone">
+          <TabsList className="w-full">
+            <TabsTrigger value="clone" className="flex-1 h-10">Copy a spool</TabsTrigger>
+            <TabsTrigger value="db" className="flex-1 h-10">SpoolmanDB</TabsTrigger>
+          </TabsList>
+          <TabsContent value="clone" className="mt-3">
+            {loadError ? (
+              <p className="text-sm text-destructive text-center">{loadError}</p>
+            ) : spools === null ? (
+              <div className="flex justify-center py-6"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+            ) : (
+              <SpoolPickList spools={cloneList} onPick={spool => pick({ kind: 'clone', spool })} />
+            )}
+          </TabsContent>
+          <TabsContent value="db" className="mt-3 space-y-2">
+            <Input
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              placeholder="Search brand, name, material..."
+              className="h-11"
+            />
+            {searching && <div className="flex justify-center py-3"><Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /></div>}
+            {shownResults && shownResults.length === 0 && (
+              <p className="text-sm text-muted-foreground text-center py-3">No matches in SpoolmanDB</p>
+            )}
+            <div className="space-y-2 max-h-[320px] overflow-y-auto">
+              {(shownResults ?? []).map(f => (
+                <Button
+                  key={f.id}
+                  variant="outline"
+                  className="w-full justify-start h-auto py-2.5 px-3"
+                  onClick={() => pick({ kind: 'external', filament: f })}
+                >
+                  <SpoolColorSwatch filament={swatchOf(f)} size="h-6 w-6" />
+                  <div className="text-left ml-2 min-w-0 flex-1">
+                    <p className="font-medium truncate">{f.manufacturer} {f.name}</p>
+                    <p className="text-xs text-muted-foreground">{f.material} • {f.weight}g • {f.diameter}mm</p>
+                  </div>
+                </Button>
+              ))}
+            </div>
+          </TabsContent>
+        </Tabs>
+        <Button variant="ghost" className="w-full" onClick={onCancel}>Cancel</Button>
+      </div>
+    </div>
+  );
+}
