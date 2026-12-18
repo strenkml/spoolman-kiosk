@@ -15,9 +15,11 @@ import {
   CommandList,
 } from '@/components/ui/command';
 import { toast } from 'sonner';
-import { ArrowLeft, Loader2, CheckCircle2 } from 'lucide-react';
+import { ArrowLeft, ArrowRightLeft, Loader2, CheckCircle2, Pencil } from 'lucide-react';
 import { SpoolColorSwatch } from '@/components/spool-color-swatch';
 import { KioskScale } from '@/components/kiosk-scale';
+import { KioskEditSpool } from '@/components/kiosk-edit-spool';
+import { KioskRemapSpool } from '@/components/kiosk-remap-spool';
 import type { Spool } from '@/lib/api/spoolman';
 import { isKioskMode, disableKioskMode } from '@/lib/kiosk';
 import { assignSpool } from '@/lib/scan-client';
@@ -64,6 +66,7 @@ export default function SpoolAssignPage({
   const [kioskMode, setKioskMode] = useState(false);
   const [kioskSuccess, setKioskSuccess] = useState<string | null>(null);
   const [kioskWarning, setKioskWarning] = useState<string | null>(null);
+  const [view, setView] = useState<'slots' | 'edit' | 'remap'>('slots');
   // The slot scanned just before this spool, offered first (#97).
   const [scannedSlot, setScannedSlot] = useState<TrayOption | null>(null);
   const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -241,8 +244,11 @@ export default function SpoolAssignPage({
 
   // Kiosk mode — touch-optimized layout
   if (kioskMode) {
+    const hasTags = (spool?.tags?.length ?? 0) > 0;
+    const toggleView = (target: 'edit' | 'remap') => setView(v => (v === target ? 'slots' : target));
+    const topButton = 'inline-flex items-center justify-center min-h-14 px-5 rounded-lg border-2 text-lg font-medium transition-colors active:bg-accent disabled:opacity-40';
     return (
-      <div className="min-h-screen bg-background flex flex-col p-4 max-w-5xl mx-auto w-full">
+      <div className="min-h-[calc(100dvh-2.5rem)] bg-background flex flex-col p-4 max-w-7xl mx-auto w-full">
         <KioskScale />
         {/* Loading */}
         {loading && (
@@ -267,105 +273,144 @@ export default function SpoolAssignPage({
         {/* Main content */}
         {!loading && !error && spool && (
           <>
-            {/* Spool Info */}
-            <div className="flex items-center gap-4 p-3 rounded-lg border bg-muted/50 mb-4">
-              <SpoolColorSwatch filament={spool.filament} size="h-14 w-14" />
+            {/* Top bar: Cancel, the spool, Edit and Remap */}
+            <header className="flex items-center gap-3 mb-4">
+              {view === 'slots' ? (
+                <Link href="/kiosk" className={topButton}>&larr; Cancel</Link>
+              ) : (
+                <button type="button" onClick={() => setView('slots')} className={topButton}>&larr; Back</button>
+              )}
+              <SpoolColorSwatch filament={spool.filament} size="h-12 w-12" />
               <div className="flex-1 min-w-0">
                 <p className="text-xl font-semibold truncate">
                   {spool.filament.vendor?.name ? `${spool.filament.vendor.name} ` : ''}
                   {spool.filament.name || spool.filament.material}
                 </p>
-                <p className="text-base text-muted-foreground">
+                <p className="text-base text-muted-foreground truncate">
                   {spool.filament.material} &bull; #{spool.id} &bull;{' '}
                   {Math.round(spool.remaining_weight)}g
                 </p>
               </div>
-            </div>
+              <button
+                type="button"
+                onClick={() => toggleView('edit')}
+                className={`${topButton} ${view === 'edit' ? 'border-primary bg-primary/10' : 'border-border'}`}
+              >
+                <Pencil className="h-5 w-5 mr-2" />
+                Edit
+              </button>
+              <button
+                type="button"
+                onClick={() => toggleView('remap')}
+                disabled={!hasTags}
+                title={hasTags ? undefined : 'This spool has no tag to move'}
+                className={`${topButton} ${view === 'remap' ? 'border-primary bg-primary/10' : 'border-border'}`}
+              >
+                <ArrowRightLeft className="h-5 w-5 mr-2" />
+                Remap
+              </button>
+            </header>
 
-            {/* One-tap recently scanned slot */}
-            {scannedSlot && (
-              <div className="mb-4 rounded-xl border-2 border-primary bg-primary/5 p-3">
-                <p className="text-base font-medium text-primary mb-2">
-                  Put it in the slot you just scanned?
-                </p>
-                <button
-                  type="button"
-                  onClick={() => handleAssign(scannedSlot)}
-                  disabled={assigning}
-                  className="w-full min-h-16 flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground px-4 text-xl font-semibold transition-opacity active:opacity-80 disabled:opacity-50"
-                >
-                  {assigning && pendingTrayId === scannedSlot.id && (
-                    <Loader2 className="h-6 w-6 animate-spin" />
-                  )}
-                  <span>
-                    {scannedSlot.printer} &mdash; {slotLabel({ group: scannedSlot.amsName, label: scannedSlot.label })}
-                  </span>
-                </button>
+            {view === 'edit' && (
+              <div className="w-full max-w-2xl mx-auto">
+                <KioskEditSpool
+                  spool={spool}
+                  onSaved={saved => { setSpool(saved); setView('slots'); }}
+                  onBack={() => setView('slots')}
+                />
               </div>
             )}
 
-            {/* Slots, by printer and AMS unit */}
-            {trays.length > 0 ? (
-              <div className="flex-1 space-y-5">
-                <h2 className="text-lg font-medium text-muted-foreground">Put it in:</h2>
-                {groupTrays(trays).map(group => (
-                  <section key={group.printer} className="space-y-3">
-                    <h3 className="text-2xl font-bold">{group.printer}</h3>
-                    {group.units.map(unit => (
-                      <div key={unit.name || '_'} className="space-y-2">
-                        {unit.name && (
-                          <h4 className="text-base font-medium text-muted-foreground">{unit.name}</h4>
-                        )}
-                        <div className="grid gap-3 grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
-                          {unit.trays.map(tray => (
-                            <button
-                              key={tray.id}
-                              onClick={() => handleAssign(tray)}
-                              disabled={assigning}
-                              className="flex flex-col items-center justify-center min-h-24 rounded-xl border-2 border-border p-3 transition-colors active:border-primary active:bg-accent disabled:opacity-50"
-                            >
-                              {assigning && pendingTrayId === tray.id ? (
-                                <Loader2 className="h-7 w-7 animate-spin text-muted-foreground" />
-                              ) : (
-                                <>
-                                  <span className="text-xl font-semibold">{tray.label}</span>
-                                  {tray.spoolId !== undefined && (
-                                    <span className="text-sm text-muted-foreground mt-1">
-                                      has spool #{tray.spoolId}
-                                    </span>
+            {view === 'remap' && (
+              <div className="w-full max-w-2xl mx-auto">
+                <KioskRemapSpool
+                  spool={spool}
+                  onMoved={newId => { setView('slots'); router.push(`/scan/spool/${newId}`); }}
+                />
+              </div>
+            )}
+
+            {view === 'slots' && (
+              <>
+                {/* One-tap recently scanned slot */}
+                {scannedSlot && (
+                  <div className="mb-4 rounded-xl border-2 border-primary bg-primary/5 p-3 flex items-center gap-3">
+                    <p className="text-base font-medium text-primary flex-1">
+                      Put it in the slot you just scanned?
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => handleAssign(scannedSlot)}
+                      disabled={assigning}
+                      className="min-h-14 flex items-center justify-center gap-2 rounded-lg bg-primary text-primary-foreground px-5 text-lg font-semibold transition-opacity active:opacity-80 disabled:opacity-50"
+                    >
+                      {assigning && pendingTrayId === scannedSlot.id && (
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                      )}
+                      <span>
+                        {scannedSlot.printer} &mdash; {slotLabel({ group: scannedSlot.amsName, label: scannedSlot.label })}
+                      </span>
+                    </button>
+                  </div>
+                )}
+
+                {/* Slots, printers side by side, each with its AMS units */}
+                {trays.length > 0 ? (
+                  <div className="grid gap-4 items-start grid-cols-[repeat(auto-fit,minmax(min(100%,26rem),1fr))]">
+                    {groupTrays(trays).map(group => (
+                      <section key={group.printer} className="rounded-xl border p-3 space-y-3">
+                        <h3 className="text-2xl font-bold">{group.printer}</h3>
+                        {group.units.map(unit => (
+                          <div key={unit.name || '_'} className="space-y-1">
+                            {unit.name && (
+                              <h4 className="text-base font-medium text-muted-foreground">{unit.name}</h4>
+                            )}
+                            <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))]">
+                              {unit.trays.map(tray => (
+                                <button
+                                  key={tray.id}
+                                  onClick={() => handleAssign(tray)}
+                                  disabled={assigning}
+                                  className="flex flex-col items-center justify-center min-h-20 rounded-xl border-2 border-border p-2 transition-colors active:border-primary active:bg-accent disabled:opacity-50"
+                                >
+                                  {assigning && pendingTrayId === tray.id ? (
+                                    <Loader2 className="h-7 w-7 animate-spin text-muted-foreground" />
+                                  ) : (
+                                    <>
+                                      <span className="text-xl font-semibold">{tray.label}</span>
+                                      {tray.spoolId !== undefined && (
+                                        <span className="text-sm text-muted-foreground">
+                                          #{tray.spoolId}
+                                        </span>
+                                      )}
+                                    </>
                                   )}
-                                </>
-                              )}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        ))}
+                      </section>
                     ))}
-                  </section>
-                ))}
-              </div>
-            ) : (
-              <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
-                <p className="text-lg text-muted-foreground">No printers or trays found.</p>
-                <Link
-                  href="/kiosk"
-                  className="inline-flex items-center justify-center min-h-14 px-6 rounded-lg border text-base font-medium text-primary"
-                >
-                  Back to scanner
-                </Link>
-              </div>
+                  </div>
+                ) : (
+                  <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
+                    <p className="text-lg text-muted-foreground">No printers or trays found.</p>
+                    <Link
+                      href="/kiosk"
+                      className="inline-flex items-center justify-center min-h-14 px-6 rounded-lg border text-base font-medium text-primary"
+                    >
+                      Back to scanner
+                    </Link>
+                  </div>
+                )}
+              </>
             )}
           </>
         )}
 
         {/* Footer */}
-        <div className="flex items-center justify-between pt-4 mt-auto">
-          <Link
-            href="/kiosk"
-            className="inline-flex items-center min-h-14 px-4 rounded-lg border text-lg font-medium"
-          >
-            &larr; Cancel
-          </Link>
+        <div className="flex justify-end pt-4 mt-auto">
           <button
             onClick={() => {
               if (redirectTimerRef.current !== null) {

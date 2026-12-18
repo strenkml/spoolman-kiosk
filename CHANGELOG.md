@@ -5,6 +5,15 @@ All notable changes to Spoolman Kiosk will be documented in this file. Spoolman 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.8] - 2026-12-18
+
+### Changed
+- The kiosk slot picker is reorganized so two printers show side by side without scrolling. Cancel is at the top left, next to the spool, with new Edit and Remap buttons at the top right.
+
+### Added
+- Edit on the kiosk slot picker changes the spool's remaining weight, empty spool weight, price, location, lot number and comment.
+- Remap moves the scanned tag to a different spool, for a tag put on the wrong spool.
+
 ## [2.3.7] - 2026-12-18
 
 ### Added
