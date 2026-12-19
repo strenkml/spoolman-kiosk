@@ -6,7 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { ColorPicker } from '@/components/color-picker';
 import { SpoolColorSwatch } from '@/components/spool-color-swatch';
+import { SpoolWeightPresets } from '@/components/spool-weight-presets';
 import { SpoolPickList } from '@/components/spool-pick-list';
 import { KioskScale } from '@/components/kiosk-scale';
 import type { ExternalFilament, Filament, Spool } from '@/lib/api/spoolman';
@@ -33,11 +35,7 @@ const swatchOf = (f: ExternalFilament) => ({
 }) as unknown as Filament;
 
 const MATERIALS: Record<string, number> = { PLA: 1.24, PETG: 1.27, ABS: 1.04, ASA: 1.07, TPU: 1.21, PC: 1.2, PA: 1.14, PVA: 1.23 };
-const COLORS: { name: string; hex: string }[] = [
-  { name: 'Black', hex: '000000' }, { name: 'White', hex: 'FFFFFF' }, { name: 'Gray', hex: '808080' },
-  { name: 'Red', hex: 'E02020' }, { name: 'Orange', hex: 'FF8000' }, { name: 'Yellow', hex: 'FFD900' },
-  { name: 'Green', hex: '20A040' }, { name: 'Blue', hex: '2060E0' }, { name: 'Purple', hex: '8040C0' },
-];
+const DIAMETER = 1.75;
 
 const toNumber = (v: string) => (v.trim() === '' ? undefined : Number(v));
 
@@ -61,7 +59,7 @@ export function KioskRegisterSpool({ uid, onCancel, onCreated }: {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [manual, setManual] = useState({
-    vendor: '', name: '', material: 'PLA', color: '', diameter: '1.75', density: '1.24', weight: '1000', spool_weight: '',
+    vendor: '', name: '', material: 'PLA', color: '', density: '1.24', weight: '1000', spool_weight: '',
   });
 
   useEffect(() => {
@@ -133,7 +131,7 @@ export function KioskRegisterSpool({ uid, onCancel, onCreated }: {
   };
 
   const manualValid = manual.name.trim() !== '' && manual.material.trim() !== ''
-    && Number(manual.diameter) > 0 && Number(manual.density) > 0;
+    && Number(manual.density) > 0;
 
   const submitManual = () => {
     if (!manualValid) return;
@@ -144,7 +142,7 @@ export function KioskRegisterSpool({ uid, onCancel, onCreated }: {
         name: manual.name.trim(),
         material: manual.material.trim(),
         color_hex: manual.color || undefined,
-        diameter: Number(manual.diameter),
+        diameter: DIAMETER,
         density: Number(manual.density),
         weight: toNumber(manual.weight),
         spool_weight: toNumber(manual.spool_weight),
@@ -221,6 +219,7 @@ export function KioskRegisterSpool({ uid, onCancel, onCreated }: {
             {field('lot_nr', 'Lot nr')}
             {field('comment', 'Comment')}
           </div>
+          <SpoolWeightPresets value={form.spool_weight} onPick={w => setForm(f => ({ ...f, spool_weight: w }))} />
           <datalist id="reg-locations">
             {locations.map(l => <option key={l} value={l} />)}
           </datalist>
@@ -313,28 +312,9 @@ export function KioskRegisterSpool({ uid, onCancel, onCreated }: {
             </div>
             <div className="space-y-1">
               <Label className="text-base">Color</Label>
-              <div className="flex flex-wrap gap-2">
-                {COLORS.map(c => (
-                  <button key={c.hex} type="button" aria-label={c.name} title={c.name}
-                    onClick={() => setManual(m => ({ ...m, color: c.hex }))}
-                    className={`h-12 w-12 rounded-full border-2 ${manual.color === c.hex ? 'border-primary ring-2 ring-primary' : 'border-border'}`}
-                    style={{ backgroundColor: `#${c.hex}` }} />
-                ))}
-                <Input value={manual.color} placeholder="hex" maxLength={8} className="h-12 w-28 text-lg font-mono"
-                  onChange={e => setManual(m => ({ ...m, color: e.target.value.replace(/[^0-9a-fA-F]/g, '').toUpperCase() }))} />
-              </div>
+              <ColorPicker value={manual.color} onChange={color => setManual(m => ({ ...m, color }))} />
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <Label className="text-base">Diameter (mm)</Label>
-                <div className="flex gap-2">
-                  {['1.75', '2.85'].map(d => (
-                    <Button key={d} type="button" className="h-12 flex-1 text-base"
-                      variant={manual.diameter === d ? 'default' : 'outline'}
-                      onClick={() => setManual(m => ({ ...m, diameter: d }))}>{d}</Button>
-                  ))}
-                </div>
-              </div>
               <div className="space-y-1">
                 <Label htmlFor="man-density" className="text-base">Density (g/cm³)</Label>
                 <Input id="man-density" inputMode="decimal" value={manual.density} className="h-12 text-lg"
@@ -351,6 +331,7 @@ export function KioskRegisterSpool({ uid, onCancel, onCreated }: {
                   onChange={e => setManual(m => ({ ...m, spool_weight: e.target.value }))} />
               </div>
             </div>
+            <SpoolWeightPresets value={manual.spool_weight} onPick={w => setManual(m => ({ ...m, spool_weight: w }))} />
             <Button size="lg" className="w-full h-16 text-xl" onClick={submitManual} disabled={!manualValid || submitting}>
               {submitting ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <PlusCircle className="h-4 w-4 mr-2" />}
               Create and assign

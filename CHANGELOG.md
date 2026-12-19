@@ -5,6 +5,15 @@ All notable changes to Spoolman Kiosk will be documented in this file. Spoolman 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.9] - 2026-12-19
+
+### Added
+- Saved empty spool weights. Under the Empty spool field (New filament tab, the SpoolmanDB and copy forms, and Edit), tap a saved weight to fill it in, or save the typed weight with an optional name and reuse it on other filaments. Tap the x on a saved weight to forget it.
+- The New filament color is now picked with a shade square and hue slider, plus a larger palette of common filament colors, instead of typing a hex code.
+
+### Removed
+- Diameter on the New filament tab. New filaments are always 1.75 mm.
+
 ## [2.3.8] - 2026-12-18
 
 ### Changed

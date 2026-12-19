@@ -5,6 +5,7 @@ import { Loader2, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { SpoolWeightPresets } from '@/components/spool-weight-presets';
 import type { Spool } from '@/lib/api/spoolman';
 
 const toNumber = (v: string): number | '' => (v.trim() === '' ? '' : Number(v));
@@ -86,6 +87,7 @@ export function KioskEditSpool({ spool, onSaved, onBack }: {
         {field('lot_nr', 'Lot nr')}
         {field('comment', 'Comment')}
       </div>
+      <SpoolWeightPresets value={form.spool_weight} onPick={w => setForm(f => ({ ...f, spool_weight: w }))} />
       <datalist id="edit-locations">
         {locations.map(l => <option key={l} value={l} />)}
       </datalist>
