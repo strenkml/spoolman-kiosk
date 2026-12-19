@@ -29,9 +29,11 @@ function fractions(e: PointerEvent<HTMLElement>) {
  * for no color. The picker keeps its own hue so dragging to black or gray does
  * not lose it.
  */
-export function ColorPicker({ value, onChange }: {
+export function ColorPicker({ value, onChange, clearable = true }: {
   value: string;
   onChange: (hex: string) => void;
+  /** Offer a Clear button. Turn off where a color is required. */
+  clearable?: boolean;
 }) {
   const [hsv, setHsv] = useState<Hsv>(() => hexToHsv(value) ?? { h: 210, s: 0.7, v: 0.9 });
 
@@ -92,7 +94,7 @@ export function ColorPicker({ value, onChange }: {
             style={value ? { backgroundColor: `#${current}` } : { backgroundImage: 'repeating-linear-gradient(45deg, transparent 0 6px, rgba(128,128,128,0.35) 6px 12px)' }}
           />
           <p className="font-mono text-sm text-muted-foreground">{value ? `#${current}` : 'No color'}</p>
-          {value && (
+          {value && clearable && (
             <button type="button" onClick={() => onChange('')}
               className="flex items-center gap-1 min-h-10 px-3 rounded-lg border text-sm">
               <X className="h-4 w-4" /> Clear

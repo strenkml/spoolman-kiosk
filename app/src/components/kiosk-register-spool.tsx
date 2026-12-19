@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Loader2, PlusCircle, ArrowLeft } from 'lucide-react';
+import { Loader2, PlusCircle, ArrowLeft, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,6 +12,7 @@ import { SpoolWeightPresets } from '@/components/spool-weight-presets';
 import { SpoolPickList } from '@/components/spool-pick-list';
 import { KioskScale } from '@/components/kiosk-scale';
 import type { ExternalFilament, Filament, Spool } from '@/lib/api/spoolman';
+import { buildColorFields, MAX_MULTI_COLORS, MIN_MULTI_COLORS, type ColorDirection } from '@/lib/filament-colors';
 import type { RegisterSource } from '@/lib/register-spool';
 
 type Picked =
@@ -36,6 +37,12 @@ const swatchOf = (f: ExternalFilament) => ({
 
 const MATERIALS: Record<string, number> = { PLA: 1.24, PETG: 1.27, ABS: 1.04, ASA: 1.07, TPU: 1.21, PC: 1.2, PA: 1.14, PVA: 1.23 };
 const DIAMETER = 1.75;
+/** Starting colors for the slots of a multicolor filament, so each slot begins different. */
+const SLOT_DEFAULTS = ['E02020', '2060E0', 'FFD900', '20A040'];
+const DIRECTIONS: { value: ColorDirection; label: string; hint: string }[] = [
+  { value: 'coaxial', label: 'Half and half', hint: 'Colors side by side in the strand, like dual-color silk' },
+  { value: 'longitudinal', label: 'Changes along strand', hint: 'The color shifts as it prints, like rainbow' },
+];
 
 const toNumber = (v: string) => (v.trim() === '' ? undefined : Number(v));
 
@@ -59,7 +66,7 @@ export function KioskRegisterSpool({ uid, onCancel, onCreated }: {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [manual, setManual] = useState({
-    vendor: '', name: '', material: 'PLA', color: '', density: '1.24', weight: '1000', spool_weight: '',
+    vendor: '', name: '', material: 'PLA', colors: [''], active: 0, direction: 'coaxial' as ColorDirection, density: '1.24', weight: '1000', spool_weight: '',
   });
 
   useEffect(() => {
@@ -141,7 +148,7 @@ export function KioskRegisterSpool({ uid, onCancel, onCreated }: {
         vendor: manual.vendor.trim() || undefined,
         name: manual.name.trim(),
         material: manual.material.trim(),
-        color_hex: manual.color || undefined,
+        ...buildColorFields(manual.colors, manual.direction),
         diameter: DIAMETER,
         density: Number(manual.density),
         weight: toNumber(manual.weight),
@@ -312,7 +319,60 @@ export function KioskRegisterSpool({ uid, onCancel, onCreated }: {
             </div>
             <div className="space-y-1">
               <Label className="text-base">Color</Label>
-              <ColorPicker value={manual.color} onChange={color => setManual(m => ({ ...m, color }))} />
+              <div className="flex gap-2">
+                {[false, true].map(multi => (
+                  <Button key={String(multi)} type="button" className="h-12 flex-1 text-base"
+                    variant={(manual.colors.length > 1) === multi ? 'default' : 'outline'}
+                    onClick={() => setManual(m => (multi === (m.colors.length > 1) ? m : {
+                      ...m, active: 0, colors: multi ? [m.colors[0] || SLOT_DEFAULTS[0], SLOT_DEFAULTS[1]] : [m.colors[0] ?? ''],
+                    }))}>
+                    {multi ? 'Multicolor' : 'Solid'}
+                  </Button>
+                ))}
+              </div>
+              {manual.colors.length > 1 && (
+                <>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {manual.colors.map((c, i) => (
+                      <button key={i} type="button" aria-label={`Color ${i + 1}`}
+                        onClick={() => setManual(m => ({ ...m, active: i }))}
+                        className={`h-12 w-12 rounded-full border-2 ${manual.active === i ? 'border-primary ring-2 ring-primary' : 'border-border'}`}
+                        style={{ backgroundColor: `#${c}` }} />
+                    ))}
+                    {manual.colors.length < MAX_MULTI_COLORS && (
+                      <Button type="button" variant="outline" className="h-12" aria-label="Add a color"
+                        onClick={() => setManual(m => ({
+                          ...m, active: m.colors.length, colors: [...m.colors, SLOT_DEFAULTS[m.colors.length]],
+                        }))}>
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                    )}
+                    {manual.colors.length > MIN_MULTI_COLORS && (
+                      <Button type="button" variant="outline" className="h-12" aria-label="Remove this color"
+                        onClick={() => setManual(m => ({
+                          ...m, active: Math.max(0, m.active - 1), colors: m.colors.filter((_, i) => i !== m.active),
+                        }))}>
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {DIRECTIONS.map(d => (
+                      <button key={d.value} type="button" title={d.hint}
+                        onClick={() => setManual(m => ({ ...m, direction: d.value }))}
+                        className={`min-h-14 rounded-lg border-2 px-3 text-left ${manual.direction === d.value ? 'border-primary bg-primary/10' : 'border-border'}`}>
+                        <span className="block text-base font-medium">{d.label}</span>
+                        <span className="block text-xs text-muted-foreground">{d.hint}</span>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+              <ColorPicker
+                key={`${manual.colors.length}-${manual.active}`}
+                value={manual.colors[manual.active] ?? ''}
+                clearable={manual.colors.length === 1}
+                onChange={color => setManual(m => ({ ...m, colors: m.colors.map((c, i) => (i === m.active ? color : c)) }))} />
             </div>
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1">

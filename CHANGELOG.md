@@ -5,6 +5,11 @@ All notable changes to Spoolman Kiosk will be documented in this file. Spoolman 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.3.10] - 2026-12-19
+
+### Added
+- Multicolor filaments on the New filament tab. Choose Multicolor, pick two to four colors, and choose Half and half (coextruded, like dual-color silk) or Changes along strand. The filament is created in Spoolman with its colors and direction.
+
 ## [2.3.9] - 2026-12-19
 
 ### Added

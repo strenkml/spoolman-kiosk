@@ -3,6 +3,7 @@ import prisma from '@/lib/db';
 import { SpoolmanClient, TagHeldError, type ExternalFilament, type ManualFilament } from '@/lib/api/spoolman';
 import { createActivityLog } from '@/lib/activity-log';
 import { registerSpool, type RegisterOverrides, type RegisterSource } from '@/lib/register-spool';
+import { parseColorFields } from '@/lib/filament-colors';
 import { normalizeTagUid } from '@/lib/scan-codes';
 import { isPositiveSafeInt, parseJsonObject } from '@/lib/url-safety';
 
@@ -19,8 +20,8 @@ function parseSource(raw: unknown): RegisterSource | null {
     const material = str(f.material, 64);
     const diameter = num(f.diameter);
     const density = num(f.density);
-    const color = typeof f.color_hex === 'string' ? f.color_hex.replace(/^#/, '') : '';
-    if (!name || !material || !diameter || !density || (color && !/^[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/.test(color))) return null;
+    const colors = parseColorFields(f);
+    if (!name || !material || !diameter || !density || !colors) return null;
     const manual: ManualFilament = {
       vendor: str(f.vendor, 64),
       name,
@@ -29,7 +30,7 @@ function parseSource(raw: unknown): RegisterSource | null {
       density,
       weight: num(f.weight),
       spool_weight: num(f.spool_weight),
-      ...(color ? { color_hex: color.toUpperCase() } : {}),
+      ...colors,
     };
     return { kind: 'manual', filament: manual };
   }

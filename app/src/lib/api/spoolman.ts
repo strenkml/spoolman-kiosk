@@ -79,6 +79,9 @@ export interface ManualFilament {
   material: string;
   /** Hex without the #, e.g. FF0000. */
   color_hex?: string;
+  /** Two or more hex colors, with a direction. Used instead of color_hex. */
+  multi_color_hexes?: string[];
+  multi_color_direction?: 'coaxial' | 'longitudinal';
   diameter: number;
   density: number;
   weight?: number;
@@ -912,6 +915,8 @@ export class SpoolmanClient {
         weight: f.weight,
         spool_weight: f.spool_weight,
         color_hex: f.color_hex,
+        multi_color_hexes: f.multi_color_hexes?.join(','),
+        multi_color_direction: f.multi_color_hexes ? f.multi_color_direction : undefined,
       }),
     });
   }
